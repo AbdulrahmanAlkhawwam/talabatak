@@ -10,6 +10,9 @@ abstract class AuthRemoteDataSource {
 
   Future<bool> otp(String code);
 
+  /// Asks for a new code; returns it when the demo server sends it back.
+  Future<String?> resendCode();
+
   Future<UserModel> register(RegisterParam param);
 }
 
@@ -37,6 +40,12 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<bool> otp(String code) async {
     final response = await http.post('/register/otp', body: {'otp': code});
     return (response as Map<String, dynamic>)['status'] == true;
+  }
+
+  @override
+  Future<String?> resendCode() async {
+    final response = await http.post('/register/resend');
+    return (response as Map<String, dynamic>)['otp'] as String?;
   }
 
   @override

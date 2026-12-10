@@ -32,7 +32,7 @@ The app reads its settings at build time from `.env`:
 
 | Key | Meaning |
 |---|---|
-| `HOST` | API address, e.g. `10.0.2.2:8000` for the Android emulator |
+| `HOST` | API address: `https://<project>.vercel.app` for the Vercel deployment, or `10.0.2.2:8000` for a local server from the Android emulator |
 | `MAP` | TomTom API key, for the small map preview on the profile |
 | `DEMO` | `true` shows the demo account and code hints on the login screens |
 
@@ -48,8 +48,11 @@ adb reverse tcp:8000 tcp:8000
 flutter run --dart-define HOST=localhost:8000 --dart-define DEMO=true
 ```
 
-Demo account: phone `0912345678`, password `password123`. With the demo server the
-verification code is always `123456`.
+Demo account: phone `0912345678`, password `password123`. The demo server sends no text
+messages: after signing up, the code appears at the bottom of the screen with a **Fill in**
+button, and **Send a new code** gets another one.
+
+If the server can't serve a picture, the app shows its own copy of the demo pictures.
 
 ## Project structure
 
@@ -62,7 +65,8 @@ lib/
     domain/                    entities, repository contracts, use cases
     presentation/              blocs/cubits, pages and widgets
 backend/                       NestJS demo API with sample shops and dishes
-tool/make_app_art.py           draws the welcome art and food pattern
+tool/make_app_art.py           draws the welcome art and the dishes on the login screens
+tool/make_app_icons.py         builds the Android and iOS icons from assets/svgs/logo.svg
 ```
 
 State is handled with `flutter_bloc`; dependencies are registered with `get_it`.

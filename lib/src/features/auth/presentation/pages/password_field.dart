@@ -35,7 +35,6 @@ class _PasswordFieldState extends State<PasswordField> {
         onFieldSubmitted: (_) => widget.onSubmitted?.call(),
         decoration: InputDecoration(
           hintText: LocaleKeys.auth_fields_password.tr(),
-          prefixIcon: const Icon(Icons.lock_outline_rounded),
           suffixIcon: IconButton(
             tooltip: _hidden
                 ? LocaleKeys.auth_fields_show_password.tr()
@@ -67,7 +66,6 @@ class PhoneField extends StatelessWidget {
           labelText: LocaleKeys.auth_fields_phone.tr(),
           floatingLabelBehavior: FloatingLabelBehavior.never,
           counterText: '',
-          prefixIcon: const Icon(Icons.phone_outlined),
         ),
       );
 }
@@ -80,9 +78,10 @@ class SubmitButton extends StatelessWidget {
 
   const SubmitButton({super.key, required this.label, required this.busy, required this.onPressed});
 
+  /// A pill narrower than the fields, centred, as in the design.
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: double.infinity,
+  Widget build(BuildContext context) => FractionallySizedBox(
+        widthFactor: 0.8,
         child: FilledButton(
           onPressed: busy ? null : onPressed,
           child: busy

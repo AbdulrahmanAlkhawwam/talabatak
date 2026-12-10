@@ -37,7 +37,7 @@ class WelcomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const AppLogo(size: 52, onRed: true),
+                const AppLogo(size: 44, onRed: true, showName: true),
                 const SizedBox(height: Insets.xl),
                 Text(
                   LocaleKeys.welcome_title.tr(),

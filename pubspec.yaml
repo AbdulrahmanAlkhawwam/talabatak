@@ -42,3 +42,6 @@ flutter:
     - assets/svgs/
     - assets/locales/
     - assets/images/
+    # Copies of the demo server's pictures, used when the server can't serve them.
+    - assets/demo/images/shops/
+    - assets/demo/images/products/

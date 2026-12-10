@@ -52,11 +52,32 @@ class HttpHelperImpl implements HttpHelper {
   @override
   Future<dynamic> delete(String path) => _send(_Verb.delete, path);
 
+  /// HOST may be a full URL (https://flashycart.vercel.app) or host[:port].
+  /// Without a scheme, local addresses use http and everything else https.
+  late final Uri _base = _baseUri(host);
+
+  static Uri _baseUri(String host) {
+    if (host.contains('://')) return Uri.parse(host);
+    final name = host.split(':').first;
+    final local = name == 'localhost' ||
+        name.startsWith('127.') ||
+        name.startsWith('10.') ||
+        name.startsWith('192.168.') ||
+        RegExp(r'^172\.(1[6-9]|2\d|3[01])\.').hasMatch(name);
+    return Uri.parse('${local ? 'http' : 'https'}://$host');
+  }
+
+  Uri _uri(String path) {
+    final prefix =
+        _base.path.endsWith('/') ? _base.path.substring(0, _base.path.length - 1) : _base.path;
+    return _base.replace(path: '$prefix$basePath$path');
+  }
+
   @override
-  String fileUrl(String path) => Uri.http(host, '$basePath/$path').toString();
+  String fileUrl(String path) => _uri('/$path').toString();
 
   Future<dynamic> _send(_Verb verb, String path, {Object? body}) async {
-    final uri = Uri.http(host, '$basePath$path');
+    final uri = _uri(path);
     final token = storage.getString(accessTokenKey) ?? '';
     final headers = {
       'Content-Type': 'application/json',
@@ -94,6 +115,11 @@ class HttpHelperImpl implements HttpHelper {
         statusCode: status,
         serverMessage: _serverMessage(decoded),
       );
+    }
+    // The server sends a fresh token when the account changes (verification,
+    // profile edits): keep it, so every later request carries the latest one.
+    if (decoded is Map && decoded['token'] is String && (decoded['token'] as String).isNotEmpty) {
+      await storage.setString(accessTokenKey, decoded['token'] as String);
     }
     return decoded;
   }

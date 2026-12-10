@@ -28,11 +28,15 @@
       "title": "VERIFICATION CODE",
       "body": "We sent a 6-digit code to {}. Enter it below to activate your account.",
       "verify": "Verify",
-      "change_number": "Use a different account"
+      "change_number": "Use a different account",
+      "resend": "Send a new code",
+      "resent": "We sent you a new code",
+      "demo_code": "Demo code: {}",
+      "fill": "Fill in"
     },
     "demo": {
       "login": "Demo account: 0912345678 · password123",
-      "otp": "Demo server: the code is 123456"
+      "otp": "Demo server: no text message is sent. Your code appears at the bottom of the screen."
     },
     "validate": {
       "phone_empty": "Enter your phone number",

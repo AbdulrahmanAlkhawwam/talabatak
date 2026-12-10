@@ -46,15 +46,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    InputDecoration name(String hint) => InputDecoration(
-          hintText: hint,
-          prefixIcon: const Icon(Icons.person_outline_rounded),
-        );
+    InputDecoration name(String hint) => InputDecoration(hintText: hint);
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (_, s) => s.message != null,
       listener: (context, s) => context.showError(s.message!),
       child: AuthLayout(
         title: LocaleKeys.auth_register_title.tr(),
+        image: 'assets/images/register_dish.png',
         showBack: true,
         children: [
           Form(
@@ -98,6 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: Insets.sm),
           Center(
             child: TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.colors.onSurfaceVariant),
               onPressed: () => context.pop(),
               child: Text(LocaleKeys.auth_register_have_account.tr()),
             ),

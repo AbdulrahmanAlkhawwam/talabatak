@@ -10,6 +10,7 @@ class UserModel extends User {
     required super.phone,
     super.token,
     super.location,
+    super.verificationCode,
   });
 
   /// Reads `{"user": {...}, "token": "..."}`; the token is missing on profile calls.
@@ -27,6 +28,7 @@ class UserModel extends User {
           ? null
           : LocalLocation(latitude: latitude, longitude: longitude),
       token: json['token'],
+      verificationCode: json['otp'] as String?,
     );
   }
 }

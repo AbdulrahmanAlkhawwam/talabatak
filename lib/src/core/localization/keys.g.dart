@@ -27,6 +27,10 @@ abstract class LocaleKeys {
   static const auth_otp_body = 'auth.otp.body';
   static const auth_otp_verify = 'auth.otp.verify';
   static const auth_otp_change_number = 'auth.otp.change_number';
+  static const auth_otp_resend = 'auth.otp.resend';
+  static const auth_otp_resent = 'auth.otp.resent';
+  static const auth_otp_demo_code = 'auth.otp.demo_code';
+  static const auth_otp_fill = 'auth.otp.fill';
   static const auth_otp = 'auth.otp';
   static const auth_demo_login = 'auth.demo.login';
   static const auth_demo_otp = 'auth.demo.otp';

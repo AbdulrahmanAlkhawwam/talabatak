@@ -46,6 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
       listener: (context, s) => context.showError(s.message!),
       child: AuthLayout(
         title: LocaleKeys.auth_login_title.tr(),
+        image: 'assets/images/login_dish.png',
         children: [
           Form(
             key: _form,
@@ -74,6 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: Insets.sm),
           Center(
             child: TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.colors.onSurfaceVariant),
               onPressed: () => context.push(const RegisterScreen()),
               child: Text(LocaleKeys.auth_login_no_account.tr()),
             ),

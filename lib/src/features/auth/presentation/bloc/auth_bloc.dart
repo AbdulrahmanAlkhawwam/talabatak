@@ -11,6 +11,7 @@ import '../../domain/use_cases/login_uc.dart';
 import '../../domain/use_cases/logout_uc.dart';
 import '../../domain/use_cases/otp_uc.dart';
 import '../../domain/use_cases/register_uc.dart';
+import '../../domain/use_cases/resend_code_uc.dart';
 import '../../domain/use_cases/save_token_uc.dart';
 
 enum AuthStatus { checking, signedOut, unverified, signedIn }
@@ -25,19 +26,35 @@ class AuthState {
   /// Set once, on the state that reports a failure.
   final Message? message;
 
+  /// Set once, when a code was sent: [demoCode] holds it if the demo server
+  /// sent it back (it sends no text messages).
+  final bool codeSent;
+  final String? demoCode;
+
   const AuthState({
     this.status = AuthStatus.checking,
     this.user,
     this.submitting = false,
     this.message,
+    this.codeSent = false,
+    this.demoCode,
   });
 
-  AuthState copyWith({AuthStatus? status, User? user, bool? submitting, Message? message}) =>
+  AuthState copyWith({
+    AuthStatus? status,
+    User? user,
+    bool? submitting,
+    Message? message,
+    bool codeSent = false,
+    String? demoCode,
+  }) =>
       AuthState(
         status: status ?? this.status,
         user: user ?? this.user,
         submitting: submitting ?? false,
         message: message,
+        codeSent: codeSent,
+        demoCode: demoCode,
       );
 }
 
@@ -63,6 +80,8 @@ class OtpSubmitted extends AuthEvent {
   OtpSubmitted(this.code);
 }
 
+class CodeResendRequested extends AuthEvent {}
+
 class LogoutRequested extends AuthEvent {}
 
 /// The account was deleted, or the server no longer accepts the saved login.
@@ -75,6 +94,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LoginUC loginUC;
   final LogoutUC logoutUC;
   final OtpUC otpUC;
+  final ResendCodeUC resendCodeUC;
   final RegisterUC registerUC;
   final GetAccountUC getAccountUC;
 
@@ -88,6 +108,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.loginUC,
     required this.logoutUC,
     required this.otpUC,
+    required this.resendCodeUC,
     required this.registerUC,
     required this.getAccountUC,
     required this.cartRepository,
@@ -96,6 +117,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LoginRequested>(_onLogin);
     on<RegisterRequested>(_onRegister);
     on<OtpSubmitted>(_onOtp);
+    on<CodeResendRequested>(_onResend);
     on<LogoutRequested>(_onLogout);
     on<SessionEnded>(_onSessionEnded);
   }
@@ -149,6 +171,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthState(
       status: user.isVerified ? AuthStatus.signedIn : AuthStatus.unverified,
       user: user,
+      codeSent: !user.isVerified,
+      demoCode: user.verificationCode,
     ));
   }
 
@@ -159,6 +183,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       // A wrong code keeps the user on the code screen.
       (failure) => emit(state.copyWith(message: Message.fromFailure(failure))),
       (ok) => emit(state.copyWith(status: ok ? AuthStatus.signedIn : null)),
+    );
+  }
+
+  Future<void> _onResend(CodeResendRequested event, Emitter<AuthState> emit) async {
+    emit(state.copyWith(submitting: true));
+    final result = await resendCodeUC();
+    result.fold(
+      (failure) => emit(state.copyWith(message: Message.fromFailure(failure))),
+      (code) => emit(state.copyWith(codeSent: true, demoCode: code)),
     );
   }
 

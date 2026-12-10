@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
-import '../../../../core/widgets/common.dart';
 
-/// Shared look of the login, sign-up and code screens: a faded food pattern,
-/// a big red title and the form underneath.
+/// Shared look of the login, sign-up and code screens, after the design file:
+/// a big centred red title, a faded dish under it and the form below.
 class AuthLayout extends StatelessWidget {
   final String title;
   final String? subtitle;
+
+  /// The dish under the title (assets/images/*_dish.png); none on the code screen.
+  final String? image;
   final List<Widget> children;
   final bool showBack;
 
@@ -16,6 +18,7 @@ class AuthLayout extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.image,
     required this.children,
     this.showBack = false,
   });
@@ -23,71 +26,80 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Opacity(
-              opacity: context.isDark ? 0.5 : 1,
-              child: Image.asset('assets/images/food_pattern.png', fit: BoxFit.cover),
-            ),
-          ),
-          SafeArea(
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                    child: SizedBox(
-                      height: 48,
-                      child: showBack
-                          ? const Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: BackButton(),
-                            )
-                          : null,
-                    ),
-                  ),
-                ),
-                SliverPadding(
-                  padding: Insets.screen.copyWith(bottom: Insets.xl),
-                  sliver: SliverList.list(
-                    children: [
-                      const SizedBox(height: Insets.xl),
-                      const Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: AppLogo(size: 44),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: Insets.xl),
+          children: [
+            SizedBox(
+              height: 48,
+              child: showBack
+                  ? const Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(start: Insets.xs),
+                        child: BackButton(),
                       ),
-                      const SizedBox(height: Insets.lg),
-                      Text(
-                        title,
-                        style: context.textTheme.headlineMedium?.copyWith(
-                          color: context.colors.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      if (subtitle != null) ...[
-                        const SizedBox(height: Insets.sm),
-                        Text(
-                          subtitle!,
-                          style: context.textTheme.bodyMedium
-                              ?.copyWith(color: context.colors.onSurfaceVariant),
-                        ),
-                      ],
-                      const SizedBox(height: Insets.xl),
-                      ...children,
-                    ],
-                  ),
-                ),
-              ],
+                    )
+                  : null,
             ),
-          ),
-        ],
+            const SizedBox(height: Insets.md),
+            Padding(
+              padding: Insets.screen,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: context.textTheme.headlineLarge?.copyWith(
+                  color: context.colors.primary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            if (subtitle != null)
+              Padding(
+                padding: Insets.screen.copyWith(top: Insets.sm),
+                child: Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodyMedium
+                      ?.copyWith(color: context.colors.onSurfaceVariant),
+                ),
+              ),
+            if (image != null) _Dish(image!) else const SizedBox(height: Insets.xxl),
+            Padding(
+              padding: Insets.screen,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// The dish faded into the page at the top and bottom, like the photos in
+/// the design (softer in dark mode).
+class _Dish extends StatelessWidget {
+  final String asset;
+
+  const _Dish(this.asset);
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+        opacity: context.isDark ? 0.4 : 0.75,
+        child: ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (rect) => const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+            stops: [0, 0.12, 0.72, 1],
+          ).createShader(rect),
+          child: Image.asset(asset, height: 250, width: double.infinity, fit: BoxFit.cover),
+        ),
+      );
 }
 
 /// A small note telling testers which demo values the local server accepts.

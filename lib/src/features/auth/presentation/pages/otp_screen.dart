@@ -33,6 +33,36 @@ class _OtpScreenState extends State<OtpScreen> {
       setState(() {});
       if (_code.text.length == _length) _submit();
     });
+    // The sign-up that opened this screen may have brought a demo code.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final code = context.read<AuthBloc>().state.demoCode;
+      if (mounted && code != null) _showCode(code);
+    });
+  }
+
+  /// The demo server sends no text message, so its code is shown here instead.
+  void _showCode(String code) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        duration: const Duration(seconds: 12),
+        content: Row(
+          children: [
+            const Icon(Icons.sms_outlined, color: Colors.white),
+            const SizedBox(width: Insets.md),
+            Expanded(
+              child: Text(
+                LocaleKeys.auth_otp_demo_code.tr(args: [code]),
+                style: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1),
+              ),
+            ),
+          ],
+        ),
+        action: SnackBarAction(
+          label: LocaleKeys.auth_otp_fill.tr(),
+          onPressed: () => _code.text = code,
+        ),
+      ));
   }
 
   @override
@@ -52,9 +82,15 @@ class _OtpScreenState extends State<OtpScreen> {
     final auth = context.watch<AuthBloc>().state;
     final phone = auth.user?.displayPhone ?? '';
     return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (_, s) => s.message != null,
+      listenWhen: (_, s) => s.message != null || s.codeSent,
       listener: (context, s) {
-        context.showError(s.message!);
+        if (s.message != null) {
+          context.showError(s.message!);
+        } else if (s.demoCode != null) {
+          _showCode(s.demoCode!);
+        } else {
+          context.showSuccess(LocaleKeys.auth_otp_resent.tr());
+        }
         _code.clear();
         _focus.requestFocus();
       },
@@ -107,7 +143,17 @@ class _OtpScreenState extends State<OtpScreen> {
           ),
           const SizedBox(height: Insets.sm),
           Center(
+            child: TextButton.icon(
+              onPressed: auth.submitting
+                  ? null
+                  : () => context.read<AuthBloc>().add(CodeResendRequested()),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(LocaleKeys.auth_otp_resend.tr()),
+            ),
+          ),
+          Center(
             child: TextButton(
+              style: TextButton.styleFrom(foregroundColor: context.colors.onSurfaceVariant),
               onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
               child: Text(LocaleKeys.auth_otp_change_number.tr()),
             ),

@@ -39,6 +39,10 @@ class AuthRepositoryImpl extends AuthRepository {
       await AppUtils.safeCall(() async => await dataSource.otp(passkey));
 
   @override
+  Future<Either<Failure, String?>> resendCode() async =>
+      await AppUtils.safeCall(() => dataSource.resendCode());
+
+  @override
   Future<Either<Failure, User>> register(RegisterParam param) async =>
       await AppUtils.safeCall(() async => await dataSource.register(param));
 

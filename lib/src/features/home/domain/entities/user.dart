@@ -9,6 +9,9 @@ class User {
   final LocalLocation? location;
   final String? token;
 
+  /// The verification code, only sent back by the demo server (no SMS there).
+  final String? verificationCode;
+
   const User({
     required this.id,
     required this.phone,
@@ -17,6 +20,7 @@ class User {
     required this.lastName,
     this.token,
     this.location,
+    this.verificationCode,
   });
 
   String get fullName => '$firstName $lastName'.trim();

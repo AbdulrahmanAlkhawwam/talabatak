@@ -10,6 +10,7 @@ import '../../features/auth/domain/use_cases/login_uc.dart';
 import '../../features/auth/domain/use_cases/logout_uc.dart';
 import '../../features/auth/domain/use_cases/otp_uc.dart';
 import '../../features/auth/domain/use_cases/register_uc.dart';
+import '../../features/auth/domain/use_cases/resend_code_uc.dart';
 import '../../features/auth/domain/use_cases/save_token_uc.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 
@@ -24,6 +25,7 @@ void initializeAuthServices(GetIt sl) {
     ..registerLazySingleton(() => LoginUC(repository: sl()))
     ..registerLazySingleton(() => LogoutUC(repository: sl()))
     ..registerLazySingleton(() => OtpUC(repository: sl()))
+    ..registerLazySingleton(() => ResendCodeUC(repository: sl()))
     ..registerLazySingleton(() => RegisterUC(repository: sl()))
     ..registerLazySingleton(() => SaveTokenUC(repository: sl()))
     ..registerFactory(() => AuthBloc(
@@ -33,6 +35,7 @@ void initializeAuthServices(GetIt sl) {
           loginUC: sl(),
           logoutUC: sl(),
           otpUC: sl(),
+          resendCodeUC: sl(),
           registerUC: sl(),
           getAccountUC: sl(),
           cartRepository: sl(),

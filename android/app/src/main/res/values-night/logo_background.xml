@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <drawable name="splash_background">#212121</drawable>
+    <drawable name="splash_background">#EF2E29</drawable>
 </resources>

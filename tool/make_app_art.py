@@ -2,14 +2,14 @@
 
     python3 tool/make_app_art.py
 
-Writes assets/images/welcome.png (welcome screen) and
-assets/images/food_pattern.png (faded backdrop on the login screens), and
-recolours the logo to the red brand colour.
+Writes assets/images/welcome.png (welcome screen) and the plated dishes
+under the login and sign-up titles (login_dish.png, register_dish.png).
+The logo is drawn by hand in assets/svgs/logo.svg.
 """
 import random
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FONT = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
@@ -39,35 +39,42 @@ def welcome():
     img.save(ROOT / "assets/images/welcome.png", optimize=True)
 
 
-def pattern():
-    w, h = 1080, 820
-    rng = random.Random(7)
+def plate(w, h, food, size, garnish, seed, with_plate=True):
+    """A dish (on a white plate unless it has its own) with loose ingredients around it."""
+    rng = random.Random(seed)
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    chars = "🍔🍕🌮🍣🍩🥗🍟🧁🥤🍜🥐🍗"
-    step = 180
-    for row, y in enumerate(range(-40, h, step)):
-        for col, x in enumerate(range(-60 + (row % 2) * 90, w, step)):
-            sprite = emoji(chars[(row * 5 + col) % len(chars)], rng.randint(86, 112))
-            sprite = sprite.rotate(rng.randint(-25, 25), expand=True, resample=Image.BICUBIC)
-            img.alpha_composite(sprite, (x + rng.randint(-14, 14), y + rng.randint(-14, 14)))
-    # fade towards the bottom so the form sits on a clean background
-    fade = Image.linear_gradient("L").resize((w, h)).point(lambda v: int((255 - v) * 0.30))
-    alpha = Image.composite(img.getchannel("A"), Image.new("L", (w, h), 0), fade)
-    alpha = alpha.point(lambda a: min(a, 255))
-    img.putalpha(alpha)
-    img.save(ROOT / "assets/images/food_pattern.png", optimize=True)
+    cx, cy, r = w // 2, h // 2 + 30, int(size * 0.72)
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    if not with_plate:
+        r = 0
+    ImageDraw.Draw(shadow).ellipse((cx - r, cy - r * 0.62 + 18, cx + r, cy + r * 0.62 + 18), fill=(0, 0, 0, 40))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(14)))
+    d = ImageDraw.Draw(img)
+    if with_plate:
+        d.ellipse((cx - r, cy - r * 0.62, cx + r, cy + r * 0.62), fill=(252, 252, 250, 255), outline=(225, 222, 218, 255), width=6)
+        d.ellipse((cx - r * 0.74, cy - r * 0.46, cx + r * 0.74, cy + r * 0.46), outline=(236, 233, 229, 255), width=4)
+    for char, gsize, x, y in garnish:
+        sprite = emoji(char, gsize).rotate(rng.randint(-30, 30), expand=True, resample=Image.BICUBIC)
+        img.alpha_composite(sprite, (x, y))
+    dish = emoji(food, size)
+    img.alpha_composite(dish, (cx - size // 2, cy - size // 2 - 20))
+    return img
 
 
-def logos():
-    src = (ROOT / "assets/svgs/logo.svg").read_text()
-    red = src.replace("#E7DC12", "#EF2E29").replace("#E95B00", "#9E1612")
-    white = src.replace("#E7DC12", "#FFFFFF").replace("#E95B00", "#FFC9C4")
-    (ROOT / "assets/svgs/logo.svg").write_text(red)
-    (ROOT / "assets/svgs/logo_white.svg").write_text(white)
+def auth_art():
+    """The dishes under the LOGIN and REGISTER titles (faded in the app)."""
+    w, h = 1080, 760
+    plate(w, h, "🍖", 360, [
+        ("🌿", 120, 90, 120), ("🍅", 110, 840, 110), ("🧄", 90, 120, 560), ("🌶", 100, 860, 540),
+        ("🍅", 80, 700, 40), ("🌿", 90, 250, 30),
+    ], seed=3).save(ROOT / "assets/images/login_dish.png", optimize=True)
+    plate(w, h, "🍝", 500, [
+        ("🧀", 120, 90, 110), ("🍅", 110, 850, 120), ("🌿", 110, 110, 560), ("🧄", 90, 860, 560),
+        ("🍅", 80, 260, 30), ("🌿", 90, 700, 40),
+    ], seed=5, with_plate=False).save(ROOT / "assets/images/register_dish.png", optimize=True)
 
 
 if __name__ == "__main__":
     welcome()
-    pattern()
-    logos()
+    auth_art()
     print("done")

@@ -4,8 +4,9 @@ import '../helpers/http_helper.dart';
 import '../service_locator/service_locator.dart';
 import '../utils/app_context.dart';
 
-/// A picture served by the API, with a soft placeholder while it loads and
-/// an icon if it can't be loaded.
+/// A picture served by the API, with a soft placeholder while it loads.
+/// If the server can't serve it, the app's own copy of the demo pictures
+/// (assets/demo) is shown, and failing that an icon.
 class AppImage extends StatelessWidget {
   /// Path relative to the API, such as `images/products/burger.jpg`.
   final String path;
@@ -47,7 +48,13 @@ class AppImage extends StatelessWidget {
                     duration: const Duration(milliseconds: 250),
                     child: child,
                   ),
-            errorBuilder: (_, __, ___) => fallback,
+            errorBuilder: (_, __, ___) => Image.asset(
+              'assets/demo/$path',
+              width: width,
+              height: height,
+              fit: fit,
+              errorBuilder: (_, __, ___) => fallback,
+            ),
           );
     return borderRadius == null ? image : ClipRRect(borderRadius: borderRadius!, child: image);
   }

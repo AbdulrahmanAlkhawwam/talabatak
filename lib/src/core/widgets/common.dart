@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../localization/keys.g.dart';
 import '../theme/app_colors.dart';
@@ -9,16 +10,49 @@ import '../utils/app_context.dart';
 
 class AppLogo extends StatelessWidget {
   final double size;
+
+  /// On a red background the tile turns white so the helmet stands out.
   final bool onRed;
 
-  const AppLogo({super.key, this.size = 40, this.onRed = false});
+  /// Adds the FLASHYCART name next to the tile.
+  final bool showName;
+
+  const AppLogo({super.key, this.size = 40, this.onRed = false, this.showName = false});
 
   @override
-  Widget build(BuildContext context) => SvgPicture.asset(
-        onRed ? 'assets/svgs/logo_white.svg' : 'assets/svgs/logo.svg',
-        height: size,
-        semanticsLabel: LocaleKeys.app_name.tr(),
-      );
+  Widget build(BuildContext context) {
+    final tile = Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.1),
+      decoration: BoxDecoration(
+        color: onRed ? Colors.white : context.colors.primary,
+        borderRadius: BorderRadius.circular(size * 0.24),
+      ),
+      child: SvgPicture.asset(
+        'assets/svgs/logo.svg',
+        semanticsLabel: showName ? null : LocaleKeys.app_name.tr(),
+      ),
+    );
+    if (!showName) return tile;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        tile,
+        SizedBox(width: size * 0.28),
+        // The brand name is always Latin, so it keeps Poppins in Arabic too.
+        Text(
+          'FLASHYCART',
+          style: GoogleFonts.poppins(
+            fontSize: size * 0.46,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.5,
+            color: onRed ? Colors.white : context.colors.primary,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// A title with an optional "See all" link.

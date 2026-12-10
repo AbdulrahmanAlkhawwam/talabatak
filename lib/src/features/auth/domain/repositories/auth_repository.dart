@@ -15,6 +15,8 @@ abstract class AuthRepository {
 
   Future<Either<Failure, bool>> otp(String passkey);
 
+  Future<Either<Failure, String?>> resendCode();
+
   Future<Either<Failure, bool>> checkToken();
 
   Future<Either<Failure, void>> saveToken(String token);
