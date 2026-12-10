@@ -1,168 +1,170 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:program_language_project/src/core/utils/app_image.dart';
-import 'package:program_language_project/src/core/utils/message.dart';
-import 'package:program_language_project/src/features/favorite/presentation/manger/favorite_bloc.dart';
-import 'package:program_language_project/src/features/home/presentation/manger/bloc/cart/cart_bloc.dart';
 
-import '../../../../core/components/app_button.dart';
-import '../../../../core/constants/styles.dart';
-import '../../../../core/service_locator/service_locator.dart';
+import '../../../../core/localization/keys.g.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
-import '../../../home/presentation/manger/cubit/main/main_cubit.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/common.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../../home/presentation/pages/main_screen.dart';
+import '../../../shop/presentation/bloc/catalog_cubit.dart';
 import '../../domain/entities/product.dart';
-import '../manger/product_bloc.dart';
+import '../widgets/product_tile.dart';
 
-class ProductDetailsScreen extends StatelessWidget {
+class ProductDetailsScreen extends StatefulWidget {
   final Product product;
 
   const ProductDetailsScreen({super.key, required this.product});
 
   @override
+  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+}
+
+class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  int _amount = 1;
+
+  void _add() {
+    context.read<CartBloc>().add(CartItemAdded(widget.product, amount: _amount));
+    context.showSuccess(
+      LocaleKeys.product_added.tr(),
+      action: SnackBarAction(
+        label: LocaleKeys.product_view_cart.tr(),
+        onPressed: () => MainScreen.goTo(MainTab.cart),
+      ),
+    );
+    context.pop();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) =>
-              sl.get<FavoriteBloc>()..add(GetFavorite(id: product.id)),
-          lazy: false,
-        ),
-        BlocProvider(create: (context) => sl.get<MainCubit>(), lazy: false),
-        BlocProvider(create: (context) => sl.get<CartBloc>(), lazy: false),
-      ],
-      child: BlocConsumer<MainCubit, MainState>(
-        listener: (context, state) {
-          if (state.status == SearchStatus.error) {
-            context.showErrorSnackBar(massage: state.message);
-          }
-        },
-        builder: (context, state) {
-          return Scaffold(
-            appBar: AppBar(
-              leading: IconButton(
-                onPressed: () => context.pop(),
-                icon: Icon(Icons.arrow_back_ios_new),
+    final product = widget.product;
+    final text = context.textTheme;
+    final category = context.select<CatalogCubit, String?>(
+      (c) => c.state.dishCategoryName(product.categoryId),
+    );
+    final inCart = context.select<CartBloc, int>((b) => b.state.quantityOf(product.id));
+
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 320,
+            foregroundColor: Colors.white,
+            iconTheme: const IconThemeData(color: Colors.white),
+            backgroundColor: context.colors.primary,
+            actions: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: FavoriteButton(product, filledBackground: true),
               ),
-              title: Text(product.name),
-              centerTitle: true,
-              actions: [
-                BlocBuilder<FavoriteBloc, FavoriteState>(
-                  builder: (context, state) {
-                    print(state.isFavorite);
-                    return IconButton(
-                      onPressed: state.status == FavoriteStatus.loading
-                          ? null
-                          : () => context.read<FavoriteBloc>().add(
-                              state.isFavorite ?? false
-                                  ? DeleteFavorite(id: product.id)
-                                  : SetFavorite(id: product.id)),
-                      icon: Icon(
-                        state.isFavorite ?? false
-                            ? Icons.favorite
-                            : Icons.favorite_border_rounded,
-                        color: context.colors.secondary,
+            ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Hero(tag: 'product-${product.id}', child: AppImage(product.image)),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.center,
+                        colors: [Color(0x80000000), Colors.transparent],
                       ),
-                    );
-                  },
-                )
-              ],
-            ),
-            body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(appBor),
-                      child: AppImage(
-                          context.read<MainCubit>().image(product.image ?? '')),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      product.name,
-                      style: context.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      product.description ?? "",
-                      style: context.textTheme.labelMedium,
-                    ),
-                    const SizedBox(height: appBor),
-                    Row(
-                      children: [
-                        Icon(Icons.category_outlined),
-                        const SizedBox(width: 8),
-                        Text(
-                          context
-                              .read<ProductBloc>()
-                              .state
-                              .categories
-                              .where(
-                                  (element) => element.id == product.categoryId)
-                              .first
-                              .name,
-                          style: context.textTheme.labelMedium,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: appBor),
-                    Row(
-                      children: [
-                        Icon(Icons.attach_money),
-                        const SizedBox(width: 8),
-                        Text(
-                          product.price.toString(),
-                          style: context.textTheme.labelMedium,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            floatingActionButtonLocation:
-                FloatingActionButtonLocation.centerFloat,
-            floatingActionButton: BlocConsumer<CartBloc, CartState>(
-              listener: (context, state) {
-                if (state.status == CartStatus.error) {
-                  context.showErrorSnackBar(massage: state.message);
-                }
-              },
-              builder: (context, state) {
-                return AppButton(
-                  background: context.colors.secondaryContainer,
-                  splash: context.colors.secondary,
-                  isLoading: state.status == CartStatus.loading,
-                  onPressed: product.quantity == 0
-                      ? () => context.showErrorSnackBar(
-                          massage: Message("You can't get this product"))
-                      : () => context
-                          .read<CartBloc>()
-                          .add(AddToCart(product: product)),
-                  text: '',
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                            child: Text(
-                          "Add to Cart",
-                          style: context.textTheme.titleSmall?.copyWith(
-                              color: context.colors.onSecondaryContainer),
-                        )),
-                        Icon(
-                          Icons.shopping_cart_outlined,
-                          color: context.colors.onSecondaryContainer,
-                        )
-                      ],
                     ),
                   ),
-                );
-              },
+                ],
+              ),
             ),
-          );
-        },
+          ),
+          SliverPadding(
+            padding: Insets.screen.copyWith(top: Insets.xl, bottom: Insets.xl),
+            sliver: SliverList.list(children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      product.name,
+                      style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const SizedBox(width: Insets.md),
+                  Text(
+                    product.price.asPrice,
+                    style: text.headlineSmall?.copyWith(
+                      color: context.colors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+              if (category != null || inCart > 0) ...[
+                const SizedBox(height: Insets.md),
+                Wrap(
+                  spacing: Insets.sm,
+                  runSpacing: Insets.sm,
+                  children: [
+                    if (category != null)
+                      StatusBadge(
+                        label: category,
+                        color: context.colors.onTertiaryContainer,
+                        background: context.colors.tertiaryContainer,
+                        icon: Icons.restaurant_menu_rounded,
+                      ),
+                    if (inCart > 0)
+                      StatusBadge(
+                        label: '${LocaleKeys.nav_cart.tr()} · $inCart',
+                        color: context.colors.onPrimaryContainer,
+                        background: context.colors.primaryContainer,
+                        icon: Icons.shopping_bag_outlined,
+                      ),
+                  ],
+                ),
+              ],
+              if ((product.description ?? '').isNotEmpty) ...[
+                const SizedBox(height: Insets.xl),
+                Text(
+                  LocaleKeys.product_description.tr(),
+                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: Insets.sm),
+                Text(
+                  product.description!,
+                  style: text.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: Insets.xl),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      LocaleKeys.product_amount.tr(),
+                      style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  QuantityStepper(
+                    value: _amount,
+                    onChanged: (v) => setState(() => _amount = v),
+                  ),
+                ],
+              ),
+            ]),
+          ),
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: FilledButton.icon(
+            onPressed: _add,
+            icon: const Icon(Icons.add_shopping_cart_rounded),
+            label: Text(LocaleKeys.product_add.tr(args: [(product.price * _amount).asPrice])),
+          ),
+        ),
       ),
     );
   }

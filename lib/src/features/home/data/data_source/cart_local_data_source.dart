@@ -1,62 +1,55 @@
-import 'package:program_language_project/src/core/constants/strings.dart';
-import 'package:program_language_project/src/core/helpers/database_helper.dart';
-
+import '../../../../core/constants/strings.dart';
+import '../../../../core/helpers/database_helper.dart';
 import '../../../product/data/models/product_model.dart';
 
+/// The cart lives on the phone until the order is sent.
 abstract class CartLocalDataSource {
-  Future<void> addToCart(ProductModel product);
+  /// Adds [amount] of [product], or raises its quantity if it is already there.
+  Future<void> addToCart(ProductModel product, int amount);
 
   Future<List<ProductModel>> getCart();
 
   Future<void> emptyCart();
 
+  /// Lowers the quantity by one, or removes the line when [allAmount] is true
+  /// or only one is left.
   Future<void> deleteProduct(int id, bool allAmount);
 }
 
-class CartLocalDataSourceImpl extends CartLocalDataSource {
+class CartLocalDataSourceImpl implements CartLocalDataSource {
   final DatabaseHelper database;
 
   CartLocalDataSourceImpl({required this.database});
 
   @override
-  Future<void> addToCart(ProductModel product) async {
-    var data =
-        await database.getData(cartTable, where: "id = ? ", args: [product.id]);
-    if (data.isEmpty) {
-      await database.insert(cartTable, product.toJson());
+  Future<void> addToCart(ProductModel product, int amount) async {
+    final rows = await database.getData(cartTable, where: 'id = ?', args: [product.id]);
+    if (rows.isEmpty) {
+      await database.insert(cartTable, product.toCartRow(amount));
     } else {
-      await database.update(cartTable, {
-        "id": product.id,
-        "quantity": ProductModel.fromMap(data.first, false).quantity + 1,
-      });
+      final quantity = (rows.first['quantity'] as int) + amount;
+      await database.update(cartTable, {'quantity': quantity}, where: 'id = ?', args: [product.id]);
     }
   }
 
   @override
   Future<List<ProductModel>> getCart() async {
-    final data = await database.getData(cartTable) as List<dynamic>?;
-    // todo : fix this
-    print("000000000 ${data.toString()}");
-    return data?.map((e) => ProductModel.fromMap(e, false)).toList() ?? [];
+    final rows = await database.getData(cartTable, orderBy: 'rowid');
+    return rows.map(ProductModel.fromMap).toList();
   }
 
   @override
-  Future<void> emptyCart() async {
-    await database.delete(cartTable);
-    final data = await database.getData(cartTable);
-    print("0000 ${data.toList().toString()}");
-  }
+  Future<void> emptyCart() => database.delete(cartTable);
 
   @override
   Future<void> deleteProduct(int id, bool allAmount) async {
-    var data = await database.getData(cartTable, where: "id = ? ", args: [id]);
-    if (allAmount || data.first["quantity"] == 1) {
-      database.delete(cartTable, where: "id = ?", args: [id]);
+    final rows = await database.getData(cartTable, where: 'id = ?', args: [id]);
+    if (rows.isEmpty) return;
+    final quantity = rows.first['quantity'] as int;
+    if (allAmount || quantity <= 1) {
+      await database.delete(cartTable, where: 'id = ?', args: [id]);
     } else {
-      await database.update(cartTable, {
-        "id": id,
-        "quantity": ProductModel.fromMap(data.first, false).quantity - 1,
-      });
+      await database.update(cartTable, {'quantity': quantity - 1}, where: 'id = ?', args: [id]);
     }
   }
 }

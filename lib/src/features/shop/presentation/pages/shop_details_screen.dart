@@ -1,239 +1,206 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:program_language_project/src/core/components/screens/empty_shops_screen.dart';
-import 'package:program_language_project/src/core/constants/styles.dart';
-import 'package:program_language_project/src/core/utils/app_image.dart';
 
-import '../../../../core/components/screens/error_screen.dart';
-import '../../../../core/components/screens/loading_screen.dart';
+import '../../../../core/localization/keys.g.dart';
 import '../../../../core/service_locator/service_locator.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
-import '../../../home/presentation/manger/cubit/main/main_cubit.dart';
-import '../../../product/presentation/manger/product_bloc.dart';
-import '../../../product/presentation/widgets/product_item.dart';
-import '../manger/shop_bloc.dart';
+import '../../../../core/utils/load_status.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../product/presentation/widgets/product_tile.dart';
+import '../../domain/entities/shop.dart';
+import '../bloc/catalog_cubit.dart';
+import '../bloc/shop_details_cubit.dart';
+import '../widgets/shop_card.dart';
 
-class ShopDetailsScreen extends StatefulWidget {
-  final int id;
+class ShopDetailsScreen extends StatelessWidget {
+  final Shop shop;
 
-  const ShopDetailsScreen({super.key, required this.id});
+  const ShopDetailsScreen({super.key, required this.shop});
 
   @override
-  State<ShopDetailsScreen> createState() => _ShopDetailsScreenState();
+  Widget build(BuildContext context) => BlocProvider(
+        create: (_) => ShopDetailsCubit(
+          shopId: shop.id,
+          initialShop: shop,
+          getShopDetailsUC: sl(),
+          productRepository: sl(),
+        )..load(),
+        child: const _ShopDetailsView(),
+      );
 }
 
-class _ShopDetailsScreenState extends State<ShopDetailsScreen>
-    with TickerProviderStateMixin {
+class _ShopDetailsView extends StatelessWidget {
+  const _ShopDetailsView();
+
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) =>
-              sl.get<ShopBloc>()..add(GetShopDetails(id: widget.id)),
-          lazy: false,
-        ),
-        BlocProvider(create: (context) => sl.get<MainCubit>()),
-        BlocProvider(
-          create: (context) => sl.get<ProductBloc>()
-            ..add(GetShopProducts(shopId: widget.id))
-            ..add(GetProductsCategories()),
-          lazy: false,
-        ),
-      ],
-      child: BlocListener<ProductBloc, ProductState>(
-        listener: (context, state) {
-          if (state.status == ProductStatus.success) {
-            setState(() {});
-          }
-        },
-        child: BlocBuilder<ShopBloc, ShopState>(
-          builder: (context, state) {
-            print(state.status);
-            print(state.shop.toString());
-            return switch (state.status) {
-              ShopStatus.error => ErrorScreen(errorMessage: state.message!),
-              ShopStatus.loading || ShopStatus.init => LoadingScreen(),
-              _ => Scaffold(
-                  body: SafeArea(
-                    child: Column(
+    final state = context.watch<ShopDetailsCubit>().state;
+    final cubit = context.read<ShopDetailsCubit>();
+    final catalog = context.watch<CatalogCubit>().state;
+    final shop = state.shop!;
+    final text = context.textTheme;
+
+    final categories =
+        catalog.dishCategories.where((c) => state.categoryIds.contains(c.id)).toList();
+
+    return Scaffold(
+      body: RefreshIndicator(
+        onRefresh: cubit.load,
+        child: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              pinned: true,
+              expandedHeight: 220,
+              foregroundColor: Colors.white,
+              iconTheme: const IconThemeData(color: Colors.white),
+              actionsIconTheme: const IconThemeData(color: Colors.white),
+              titleTextStyle: context.textTheme.titleLarge
+                  ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+              backgroundColor: context.colors.primary,
+              title: Text(shop.name),
+              flexibleSpace: FlexibleSpaceBar(
+                collapseMode: CollapseMode.parallax,
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Hero(tag: 'shop-${shop.id}', child: AppImage(shop.imagePath)),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x99000000), Colors.transparent, Color(0x66000000)],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: Insets.screen.copyWith(top: Insets.lg),
+              sliver: SliverList.list(children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        shop.name,
+                        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    ShopStatusBadge(isOpen: shop.isOpen),
+                  ],
+                ),
+                const SizedBox(height: Insets.xs),
+                Row(
+                  children: [
+                    Icon(Icons.location_on_outlined,
+                        size: 18, color: context.colors.onSurfaceVariant),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        shop.address,
+                        style: text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                      ),
+                    ),
+                  ],
+                ),
+                if (shop.description.isNotEmpty) ...[
+                  const SizedBox(height: Insets.md),
+                  Text(shop.description, style: text.bodyMedium),
+                ],
+                if (!shop.isOpen) ...[
+                  const SizedBox(height: Insets.md),
+                  Container(
+                    padding: const EdgeInsets.all(Insets.md),
+                    decoration: BoxDecoration(
+                      color: context.colors.errorContainer,
+                      borderRadius: BorderRadius.circular(Radii.md),
+                    ),
+                    child: Row(
                       children: [
-                        Stack(
-                          children: [
-                            if (state.shop?.imagePath != null)
-                              Opacity(
-                                opacity: state.shop?.status == "OPEN" ? 1 : 0.5,
-                                child: SizedBox(
-                                  height: 200,
-                                  width: double.infinity,
-                                  child: AppImage(
-                                    context
-                                        .read<MainCubit>()
-                                        .image(state.shop!.imagePath),
-                                  ),
-                                ),
-                              ),
-                            AppBar(
-                              backgroundColor: Colors.transparent,
-                              leading: IconButton(
-                                onPressed: () => context.pop(),
-                                icon: Icon(Icons.arrow_back_ios_new),
-                              ),
-                            )
-                          ],
-                        ),
-                        Container(
-                          height: 170,
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(color: context.colors.outline),
-                              if (state.shop?.status == "OPEN")
-                                BoxShadow(
-                                  color: context.colors.surfaceContainer,
-                                  spreadRadius: -2,
-                                  blurRadius: 8,
-                                ),
-                            ],
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 40, vertical: 24),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  state.shop?.name ?? "market name",
-                                  style: TextStyle(
-                                    color: context.colors.onSurface,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 22,
-                                  ),
-                                ),
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.only(top: 8, bottom: 16),
-                                  child: Text(
-                                    state.shop?.description ??
-                                        "Market description",
-                                    style: TextStyle(
-                                      color: context.colors.onSurface,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.map,
-                                      color: context.colors.onPrimaryContainer,
-                                    ),
-                                    SizedBox(width: 14),
-                                    Text(state.shop?.address ?? "Market place",
-                                        style: context.textTheme.labelMedium
-                                            ?.copyWith(
-                                                color: context.colors
-                                                    .onPrimaryContainer)),
-                                  ],
-                                ),
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 4),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.door_front_door_outlined,
-                                        color:
-                                            context.colors.onPrimaryContainer,
-                                      ),
-                                      SizedBox(width: 14),
-                                      Text(
-                                        state.shop?.status ?? "Market state",
-                                        style: TextStyle(
-                                          color:
-                                              context.colors.onPrimaryContainer,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                        Icon(Icons.schedule_rounded, color: context.colors.onErrorContainer),
+                        const SizedBox(width: Insets.sm),
                         Expanded(
-                          child: BlocBuilder<ProductBloc, ProductState>(
-                            builder: (context, state) {
-                              final categories =
-                                  state.status != ProductStatus.success
-                                      ? []
-                                      : state.products
-                                          .map((e) => e.categoryId)
-                                          .toList();
-                              return DefaultTabController(
-                                length: categories.length,
-                                child: Column(
-                                  children: [
-                                    TabBar(
-                                      isScrollable: true,
-                                      tabs: state.categories
-                                          .where(
-                                            (element) =>
-                                                categories.contains(element.id),
-                                          )
-                                          .map((element) =>
-                                              Tab(child: Text(element.name)))
-                                          .toList(),
-                                    ),
-                                    Expanded(
-                                      child: TabBarView(
-                                        children: List.generate(
-                                          categories.length,
-                                          (index) {
-                                            final product = state.products
-                                                .where((element) =>
-                                                    element.categoryId ==
-                                                    categories[index])
-                                                .toList();
-                                            return product.isEmpty
-                                                ? EmptyShopsScreen(
-                                                    // TODO : fix this
-                                                    onRefresh: () async {},
-                                                  )
-                                                : ListView.separated(
-                                                    padding:
-                                                        EdgeInsets.all(appBor),
-                                                    itemBuilder:
-                                                        (context, index) {
-                                                      return ProductItem(
-                                                        inCartScreen: false,
-                                                        inShop: true,
-                                                        product: product[index],
-                                                      );
-                                                    },
-                                                    separatorBuilder:
-                                                        (context, index) =>
-                                                            const SizedBox(
-                                                                height: 8),
-                                                    itemCount: product.length,
-                                                  );
-                                          },
-                                        ),
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              );
-                            },
+                          child: Text(
+                            LocaleKeys.shops_closed_note.tr(),
+                            style:
+                                text.bodyMedium?.copyWith(color: context.colors.onErrorContainer),
                           ),
                         ),
                       ],
                     ),
                   ),
+                ],
+                const SizedBox(height: Insets.lg),
+              ]),
+            ),
+            if (categories.length > 1)
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: Insets.screen,
+                    children: [
+                      ChoiceChip(
+                        label: Text(LocaleKeys.shops_all_dishes.tr()),
+                        selected: state.categoryId == null,
+                        onSelected: (_) => cubit.selectCategory(null),
+                      ),
+                      for (final c in categories) ...[
+                        const SizedBox(width: Insets.sm),
+                        ChoiceChip(
+                          label: Text(c.name),
+                          selected: state.categoryId == c.id,
+                          onSelected: (_) => cubit.selectCategory(c.id),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-            };
-          },
+              ),
+            ...switch (state.status) {
+              LoadStatus.loading => [
+                  SliverPadding(
+                    padding: const EdgeInsets.all(20),
+                    sliver: SliverList.separated(
+                      itemCount: 4,
+                      separatorBuilder: (_, __) => const SizedBox(height: Insets.md),
+                      itemBuilder: (_, __) => const SkeletonBox(height: 100),
+                    ),
+                  ),
+                ],
+              LoadStatus.error => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: ErrorView(message: state.message, onRetry: cubit.load),
+                  ),
+                ],
+              LoadStatus.ready when state.products.isEmpty => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyView(
+                      icon: Icons.no_meals_outlined,
+                      title: LocaleKeys.shops_no_products.tr(),
+                    ),
+                  ),
+                ],
+              LoadStatus.ready => [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+                    sliver: SliverList.separated(
+                      itemCount: state.visibleProducts.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: Insets.md),
+                      itemBuilder: (_, i) => ProductTile(state.visibleProducts[i]),
+                    ),
+                  ),
+                ],
+            },
+          ],
         ),
       ),
     );

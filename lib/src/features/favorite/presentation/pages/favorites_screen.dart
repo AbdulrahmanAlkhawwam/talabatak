@@ -1,74 +1,42 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:program_language_project/src/core/components/dialogs/delete_dialog.dart';
-import 'package:program_language_project/src/core/constants/styles.dart';
-import 'package:program_language_project/src/features/home/presentation/manger/cubit/main/main_cubit.dart';
 
-import '../../../../core/components/screens/empty_favorite_screen.dart';
-import '../../../../core/components/screens/error_screen.dart';
-import '../../../../core/service_locator/service_locator.dart';
-import '../../../../core/utils/app_context.dart';
-import '../../../product/presentation/widgets/product_item.dart';
-import '../manger/favorite_bloc.dart';
+import '../../../../core/localization/keys.g.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/load_status.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../home/presentation/pages/main_screen.dart';
+import '../../../product/presentation/widgets/product_tile.dart';
+import '../bloc/favorite_bloc.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => sl.get<FavoriteBloc>()..add(GetFavorites()),
-        ),
-        BlocProvider(
-          create: (context) => sl.get<MainCubit>(),
-        ),
-      ],
-      child: BlocBuilder<FavoriteBloc, FavoriteState>(
-        builder: (context, state) {
-          return switch (state.status) {
-            FavoriteStatus.error => ErrorScreen(
-                errorMessage: state.message!,
-              ),
-            _ => Scaffold(
-                appBar: AppBar(
-                  leading: IconButton(
-                    onPressed: () => context.pop(),
-                    icon: Icon(Icons.arrow_back_ios_new),
-                  ),
-                  title: Text("Favorite"),
-                  centerTitle: true,
-                ),
-                body: state.favorites.isEmpty
-                    ? EmptyFavoritesScreen()
-                    : ListView.separated(
-                        padding: EdgeInsets.symmetric(horizontal: appBor),
-                        itemBuilder: (context, index) => ProductItem(
-                          inCartScreen: false,
-                          onLongPress: state.status == FavoriteStatus.loading
-                              ? null
-                              : () async {
-                                  final result = await showDialog(
-                                      context: context,
-                                      builder: (context) => DeleteDialog());
-                                  if (result == true) {
-                                    context.read<FavoriteBloc>().add(
-                                        DeleteFavorite(
-                                            id: state.favorites[index].id));
-                                  }
-                                },
-                          product: state.favorites[index],
-                          inShop: true,
-                        ),
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 8),
-                        itemCount: state.favorites.length,
-                      ),
-              )
-          };
-        },
-      ),
+    final state = context.watch<FavoriteBloc>().state;
+    final bloc = context.read<FavoriteBloc>();
+    return Scaffold(
+      appBar: AppBar(title: Text(LocaleKeys.favorites_title.tr())),
+      body: switch (state.status) {
+        LoadStatus.loading => const SkeletonList(itemHeight: 100),
+        LoadStatus.error =>
+          ErrorView(message: state.message, onRetry: () => bloc.add(FavoritesRequested())),
+        LoadStatus.ready when state.favorites.isEmpty => EmptyView(
+            icon: Icons.favorite_border_rounded,
+            title: LocaleKeys.favorites_empty_title.tr(),
+            body: LocaleKeys.favorites_empty_body.tr(),
+            actionLabel: LocaleKeys.cart_browse.tr(),
+            onAction: () => MainScreen.goTo(MainTab.shops),
+          ),
+        LoadStatus.ready => ListView.separated(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            itemCount: state.favorites.length,
+            separatorBuilder: (_, __) => const SizedBox(height: Insets.md),
+            itemBuilder: (_, i) => ProductTile(state.favorites[i]),
+          ),
+      },
     );
   }
 }

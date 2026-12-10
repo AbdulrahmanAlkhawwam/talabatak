@@ -1,42 +1,43 @@
-abstract class Failure {
+/// Errors returned by repositories, so the UI never sees raw exceptions.
+sealed class Failure {
   final String message;
 
-  Failure(this.message);
+  const Failure(this.message);
 
   @override
-  String toString() {
-    return "$runtimeType($message)";
-  }
+  String toString() => '$runtimeType($message)';
 }
 
-class DatabaseFailure extends Failure {
-  DatabaseFailure(super.message);
-}
-
-class CacheFailure extends Failure {
-  CacheFailure(super.message);
-}
-
+/// The server could not be reached (no connection, timeout, wrong host).
 class NetworkFailure extends Failure {
-  NetworkFailure(super.message);
+  const NetworkFailure(super.message);
 }
 
+/// The server answered with an error status.
 class ServerFailure extends Failure {
   final int? statusCode;
 
-  ServerFailure(super.message, {this.statusCode});
+  /// The explanation the server put in its response, if any.
+  final String? serverMessage;
 
-  List<Object?> get props => [message, statusCode];
+  const ServerFailure(super.message, {this.statusCode, this.serverMessage});
 }
 
+/// The saved login is missing or no longer valid.
 class AuthorizationFailure extends Failure {
-  AuthorizationFailure(super.message);
+  const AuthorizationFailure(super.message);
+}
+
+/// The response could not be read.
+class ParsingFailure extends Failure {
+  const ParsingFailure(super.message);
+}
+
+/// The local database failed.
+class DatabaseFailure extends Failure {
+  const DatabaseFailure(super.message);
 }
 
 class UnknownFailure extends Failure {
-  UnknownFailure(super.message);
-}
-
-class ParsingFailure extends Failure {
-  ParsingFailure(super.message);
+  const UnknownFailure(super.message);
 }

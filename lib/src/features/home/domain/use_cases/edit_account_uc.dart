@@ -3,11 +3,11 @@ import 'package:program_language_project/src/features/home/domain/repositories/u
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/use_case/use_case.dart';
-import '../../../home/domain/entities/Location.dart';
+import '../../../home/domain/entities/location.dart';
 import '../entities/user.dart';
 
 class EditAccountUC extends UseCase<User, EditAccountParam> {
-  final UserRepository repository ;
+  final UserRepository repository;
 
   EditAccountUC({required this.repository});
 
@@ -15,7 +15,6 @@ class EditAccountUC extends UseCase<User, EditAccountParam> {
   Future<Either<Failure, User>> call({required EditAccountParam param}) async {
     return await repository.editAccount(param);
   }
-
 }
 
 class EditAccountParam {

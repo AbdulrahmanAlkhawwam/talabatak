@@ -8,60 +8,45 @@ abstract class AuthRemoteDataSource {
 
   Future<void> logout();
 
-  Future<bool> otp(String passkey);
+  Future<bool> otp(String code);
 
   Future<UserModel> register(RegisterParam param);
 }
 
-class AuthRemoteDataSourceImpl extends AuthRemoteDataSource {
+class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final HttpHelper http;
 
   AuthRemoteDataSourceImpl({required this.http});
 
+  /// The API stores numbers without the leading 0 (09… becomes 9…).
+  static String _apiPhone(String phone) => phone.startsWith('0') ? phone.substring(1) : phone;
+
   @override
   Future<UserModel> login(LoginParam param) async {
-    return await http.handleApiCall(
-      () async {
-        final response = await http.post(
-          "/login",
-          body: {
-            "phone": param.phone.substring(1),
-            "password": param.password,
-          },
-        ) as Map<String, dynamic>;
-        return UserModel.fromJson(response);
-      },
-    );
+    final response = await http.post('/login', body: {
+      'phone': _apiPhone(param.phone),
+      'password': param.password,
+    });
+    return UserModel.fromJson(response as Map<String, dynamic>);
   }
 
   @override
-  Future<void> logout() async =>
-      await http.handleApiCall(() async => await http.post("/logout"));
+  Future<void> logout() => http.post('/logout');
 
   @override
-  Future<bool> otp(String passkey) async {
-    return await http.handleApiCall(() async {
-      final response = await http.post(
-        "/register/otp",
-        body: {"otp": passkey},
-      ) as Map<String, dynamic>;
-      return response["status"];
-    });
+  Future<bool> otp(String code) async {
+    final response = await http.post('/register/otp', body: {'otp': code});
+    return (response as Map<String, dynamic>)['status'] == true;
   }
 
   @override
   Future<UserModel> register(RegisterParam param) async {
-    return await http.handleApiCall(() async {
-      final response = await http.post(
-        "/register",
-        body: {
-          "first_name": param.firstName,
-          "last_name": param.lastName,
-          "phone": param.phone.substring(1),
-          "password": param.password,
-        },
-      ) as Map<String, dynamic>;
-      return UserModel.fromJson(response);
+    final response = await http.post('/register', body: {
+      'first_name': param.firstName,
+      'last_name': param.lastName,
+      'phone': _apiPhone(param.phone),
+      'password': param.password,
     });
+    return UserModel.fromJson(response as Map<String, dynamic>);
   }
 }

@@ -1,22 +1,21 @@
 import '../../domain/entities/shop.dart';
 
 class ShopModel extends Shop {
-  ShopModel({
+  const ShopModel({
     required super.id,
     required super.name,
-    required super.status,
     required super.description,
     required super.imagePath,
     required super.address,
+    required super.isOpen,
   });
 
   factory ShopModel.fromJson(Map<String, dynamic> json) => ShopModel(
-        id: json["User"]?["id"] ?? json["id"],
-        name: json["store_name"],
-        description: json["descriptions"],
-        imagePath: json["image"],
-        address: json["address"],
-        // TODO : don't forget to fix this
-        status: json["status"] ?? "OPEN",
+        id: json['id'],
+        name: json['store_name'] ?? '',
+        description: json['descriptions'] ?? '',
+        imagePath: json['image'] ?? '',
+        address: json['address'] ?? '',
+        isOpen: (json['status'] ?? 'OPEN') == 'OPEN',
       );
 }

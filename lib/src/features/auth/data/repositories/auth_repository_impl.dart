@@ -20,7 +20,7 @@ class AuthRepositoryImpl extends AuthRepository {
 
   @override
   Future<Either<Failure, bool>> checkToken() async =>
-      await AppUtils.safeCall(() => storage.checkToken());
+      await AppUtils.safeCall(() => storage.hasToken());
 
   @override
   Future<Either<Failure, void>> deleteToken() async =>

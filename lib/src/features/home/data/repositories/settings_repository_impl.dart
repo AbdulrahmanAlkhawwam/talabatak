@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../domain/repositories/settings_repository.dart';
-import '../data_source/settings_remote_data_source.dart';
+import '../data_source/settings_local_data_source.dart';
 
 class SettingsRepositoryImpl extends SettingsRepository {
   final SettingsLocalDataSource localDataSource;
@@ -22,7 +22,7 @@ class SettingsRepositoryImpl extends SettingsRepository {
   Future<Either<Failure, bool>> setTheme(ThemeMode theme) async {
     try {
       await localDataSource.saveThemeIndex(theme.index);
-      return Right(true);
+      return const Right(true);
     } catch (e) {
       return Left(UnknownFailure(e.toString()));
     }

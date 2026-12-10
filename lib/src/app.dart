@@ -1,80 +1,104 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:program_language_project/src/features/home/presentation/manger/bloc/cart/cart_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
-import 'core/components/screens/loading_screen.dart';
-import 'core/constants/theme.dart';
+import 'core/constants/strings.dart';
+import 'core/helpers/storage_helper.dart';
+import 'core/localization/keys.g.dart';
 import 'core/service_locator/service_locator.dart';
-import 'features/auth/presentation/manger/bloc/auth_bloc.dart';
-import 'features/auth/presentation/manger/cubit/auth_pres_cubit.dart';
-import 'features/files/presentation/bloc/file_bloc.dart';
-import 'features/home/presentation/manger/bloc/user/user_bloc.dart';
-import 'features/home/presentation/manger/theme_notifier.dart';
-import 'features/order/presentation/manger/order_bloc.dart';
-import 'features/product/presentation/manger/product_bloc.dart';
-import 'features/shop/presentation/manger/shop_bloc.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/pages/login_screen.dart';
-import 'features/home/presentation/pages/main_screen.dart';
 import 'features/auth/presentation/pages/otp_screen.dart';
+import 'features/auth/presentation/pages/splash_screen.dart';
+import 'features/auth/presentation/pages/welcome_screen.dart';
+import 'features/cart/presentation/bloc/cart_bloc.dart';
+import 'features/favorite/presentation/bloc/favorite_bloc.dart';
+import 'features/home/presentation/bloc/theme_notifier.dart';
+import 'features/home/presentation/bloc/user_bloc.dart';
+import 'features/home/presentation/pages/main_screen.dart';
+import 'features/order/presentation/bloc/order_bloc.dart';
+import 'features/shop/presentation/bloc/catalog_cubit.dart';
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key});
 
   @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
+    return MultiProvider(
       providers: [
-        BlocProvider(
-            create: (_) => sl.get<AuthBloc>()..add(CheckAuth()), lazy: false),
-        BlocProvider(create: (_) => sl.get<OrderBloc>(), lazy: false),
-        BlocProvider(create: (_) => sl.get<UserBloc>(), lazy: false),
-        BlocProvider(create: (_) => sl.get<ProductBloc>(), lazy: false),
-        BlocProvider(create: (_) => sl.get<ShopBloc>(), lazy: false),
-        BlocProvider(create: (_) => sl.get<FileBloc>(), lazy: false),
-        BlocProvider(create: (_) => sl.get<CartBloc>(), lazy: false),
-        BlocProvider(create: (_) => sl.get<AuthPresCubit>()),
+        BlocProvider(create: (_) => sl<AuthBloc>()..add(AuthStarted())),
+        ChangeNotifierProvider(create: (_) => sl<ThemeNotifier>()),
       ],
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<AuthBloc, AuthState>(
-            listener: (context, state) {
-              if (state.status == AuthStatus.authorized) {
-                context.read<UserBloc>().add(GetAccount());
-                context.read<OrderBloc>().add(GetOrders());
-                context.read<ShopBloc>().add(GetShops());
-                context.read<ShopBloc>().add(GetShopsCategories());
-                context.read<ProductBloc>().add(GetProductsCategories());
-                context.read<CartBloc>().add(GetCart());
-              }
-            },
-          ),
-        ],
-        child: MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (_) => sl<ThemeNotifier>()),
-          ],
-          builder: (context, child) => MaterialApp(
-            theme: AppTheme.lightTheme,
-            themeMode: context.watch<ThemeNotifier>().themeMode,
-            darkTheme: AppTheme.darkTheme,
-            localizationsDelegates: context.localizationDelegates,
-            supportedLocales: context.supportedLocales,
-            locale: context.locale,
-            home: BlocBuilder<AuthBloc, AuthState>(
-              builder: (context, state) {
-                return switch (state.status) {
-                  AuthStatus.checking || AuthStatus.init => LoadingScreen(),
-                  AuthStatus.notVerified => OtpScreen(),
-                  AuthStatus.authorized => MainScreen(),
-                  _ => LoginScreen(),
-                };
-              },
-            ),
-          ),
+      child: BlocConsumer<AuthBloc, AuthState>(
+        // Any change of sign-in state closes the screens opened on top.
+        listenWhen: (a, b) => a.status != b.status,
+        listener: (_, __) => _navigator.currentState?.popUntil((r) => r.isFirst),
+        buildWhen: (a, b) => _signedIn(a) != _signedIn(b),
+        builder: (context, auth) => _SessionScope(
+          // A new scope per session, so nothing from the last account is kept.
+          key: ValueKey(_signedIn(auth)),
+          signedIn: _signedIn(auth),
+          child: Builder(builder: (context) {
+            final locale = context.locale;
+            return MaterialApp(
+              navigatorKey: _navigator,
+              debugShowCheckedModeBanner: false,
+              onGenerateTitle: (_) => LocaleKeys.app_name.tr(),
+              theme: AppTheme.light(locale),
+              darkTheme: AppTheme.dark(locale),
+              themeMode: context.watch<ThemeNotifier>().themeMode,
+              localizationsDelegates: context.localizationDelegates,
+              supportedLocales: context.supportedLocales,
+              locale: locale,
+              home: BlocBuilder<AuthBloc, AuthState>(
+                buildWhen: (a, b) => a.status != b.status,
+                builder: (context, auth) => switch (auth.status) {
+                  AuthStatus.checking => const SplashScreen(),
+                  AuthStatus.unverified => const OtpScreen(),
+                  AuthStatus.signedIn => MainScreen.create(),
+                  AuthStatus.signedOut => sl<StorageHelper>().getBool(welcomeSeenKey) == true
+                      ? const LoginScreen()
+                      : const WelcomeScreen(),
+                },
+              ),
+            );
+          }),
         ),
       ),
+    );
+  }
+
+  static bool _signedIn(AuthState s) => s.status == AuthStatus.signedIn;
+}
+
+/// The data of one signed-in session: profile, shops, cart, favorites and orders.
+class _SessionScope extends StatelessWidget {
+  final bool signedIn;
+  final Widget child;
+
+  const _SessionScope({super.key, required this.signedIn, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!signedIn) return child;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<UserBloc>()..add(ProfileRequested())),
+        BlocProvider(create: (_) => sl<CatalogCubit>()..load()),
+        BlocProvider(create: (_) => sl<CartBloc>()..add(CartRequested())),
+        BlocProvider(create: (_) => sl<FavoriteBloc>()..add(FavoritesRequested())),
+        BlocProvider(create: (_) => sl<OrderBloc>()..add(OrdersRequested())),
+      ],
+      child: child,
     );
   }
 }

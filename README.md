@@ -1,16 +1,73 @@
-# program_language_project
+# FlashyCart
 
-A new Flutter project.
+A food and shopping delivery app built with Flutter. Browse shops by type, open a shop's menu,
+add dishes to the cart, place and track orders, and keep a list of favourites. The app is fully
+bilingual (Arabic and English, with right-to-left layout) and has light and dark themes.
 
-## Getting Started
+| Welcome | Home | Shop | Search |
+|---|---|---|---|
+| ![Welcome](docs/screenshots/welcome.png) | ![Home](docs/screenshots/home.png) | ![Shop](docs/screenshots/shop.png) | ![Search](docs/screenshots/search.png) |
 
-This project is a starting point for a Flutter application.
+| Arabic | Verification |
+|---|---|
+| ![Home in Arabic](docs/screenshots/home-arabic.png) | ![Verification code](docs/screenshots/verification.png) |
 
-A few resources to get you started if this is your first Flutter project:
+## Features
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- **Accounts:** sign up with a phone number and a 6-digit verification code, log in, edit your
+  name and delivery location on a map, log out or delete the account.
+- **Shops:** filter by type, see which shops are open, browse each shop's dishes by category.
+- **Search:** shops and dishes at once, as you type.
+- **Cart:** stored on the phone, with amounts and a running total; place the order in one tap.
+- **Orders:** filter by status, see the details, cancel a pending order.
+- **Favourites:** heart any dish; the list stays in sync with the server.
+- **Settings:** Arabic or English, light, dark or system theme.
+- Loading skeletons, empty states and clear error messages with a retry button on every screen.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Running it
+
+You need a recent Flutter (tested with 3.47) and the backend running (see [backend/README.md](backend/README.md)).
+
+The app reads its settings at build time from `.env`:
+
+| Key | Meaning |
+|---|---|
+| `HOST` | API address, e.g. `10.0.2.2:8000` for the Android emulator |
+| `MAP` | TomTom API key, for the small map preview on the profile |
+| `DEMO` | `true` shows the demo account and code hints on the login screens |
+
+```bash
+flutter pub get
+flutter run --dart-define-from-file=.env
+```
+
+**On a real phone over USB**, forward the port and use `localhost`:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+flutter run --dart-define HOST=localhost:8000 --dart-define DEMO=true
+```
+
+Demo account: phone `0912345678`, password `password123`. With the demo server the
+verification code is always `123456`.
+
+## Project structure
+
+```
+lib/
+  main.dart, src/app.dart      start-up, theme, language and the signed-in session
+  src/core/                    theme, HTTP client, errors, database, shared widgets, DI
+  src/features/<feature>/
+    data/                      remote and local data sources, models, repositories
+    domain/                    entities, repository contracts, use cases
+    presentation/              blocs/cubits, pages and widgets
+backend/                       NestJS demo API with sample shops and dishes
+tool/make_app_art.py           draws the welcome art and food pattern
+```
+
+State is handled with `flutter_bloc`; dependencies are registered with `get_it`.
+Translations live in `assets/locales/` and their keys are generated with:
+
+```bash
+dart run easy_localization:generate -S assets/locales -f keys -o keys.g.dart -O lib/src/core/localization
+```

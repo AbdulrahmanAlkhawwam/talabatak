@@ -9,8 +9,7 @@ class DeleteProductUC extends UseCase<void, DeleteProductParam> {
   DeleteProductUC({required this.repository});
 
   @override
-  Future<Either<Failure, void>> call(
-      {required DeleteProductParam param}) async {
+  Future<Either<Failure, void>> call({required DeleteProductParam param}) async {
     return await repository.deleteProduct(param.id, param.allAmount);
   }
 }

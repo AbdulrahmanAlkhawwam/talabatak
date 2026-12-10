@@ -1,34 +1,32 @@
-import '../../domain/entities/Location.dart';
+import '../../domain/entities/location.dart';
 import '../../domain/entities/user.dart';
 
 class UserModel extends User {
-  UserModel({
+  const UserModel({
     required super.id,
     required super.firstName,
     required super.lastName,
     required super.isVerified,
     required super.phone,
-    required super.token,
+    super.token,
     super.location,
-    super.imagePath,
   });
 
+  /// Reads `{"user": {...}, "token": "..."}`; the token is missing on profile calls.
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    print(json["user"]?["latitude"]);
+    final user = json['user'] as Map<String, dynamic>;
+    final latitude = double.tryParse('${user['latitude']}');
+    final longitude = double.tryParse('${user['longitude']}');
     return UserModel(
-      id: json["user"]?["id"],
-      firstName: json["user"]?["first_name"],
-      lastName: json["user"]?["last_name"],
-      phone: json["user"]?["phone"],
-      imagePath: json["user"]?["image"],
-      isVerified: json["user"]["is_verified"] == 1 ? true : false,
-      location: json["user"]?["latitude"] == null
+      id: user['id'],
+      firstName: user['first_name'] ?? '',
+      lastName: user['last_name'] ?? '',
+      phone: int.parse('${user['phone']}'),
+      isVerified: user['is_verified'] == 1 || user['is_verified'] == true,
+      location: latitude == null || longitude == null
           ? null
-          : LocalLocation(
-              latitude: double.tryParse(json["user"]?["latitude"].toString()??''),
-              longitude: double.tryParse(json["user"]?["longitude"].toString()??''),
-            ),
-      token: json["token"],
+          : LocalLocation(latitude: latitude, longitude: longitude),
+      token: json['token'],
     );
   }
 }

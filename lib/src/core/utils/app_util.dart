@@ -1,29 +1,30 @@
 import 'dart:developer' as dev;
 
 import 'package:dartz/dartz.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../errors/exceptions.dart';
 import '../errors/failures.dart';
 
-class AppUtils {
-  AppUtils._();
-
-  static Future<Either<Failure, T>> safeCall<T>(
-    Future<T> Function() call,
-  ) async {
+abstract final class AppUtils {
+  /// Runs [call] and turns any exception into a [Failure].
+  static Future<Either<Failure, T>> safeCall<T>(Future<T> Function() call) async {
     try {
       return Right(await call());
-    } on ServerException catch (e, s) {
-      dev.log(e.runtimeType.toString(), error: e, stackTrace: s);
-      return Left(ServerFailure(e.message, statusCode: e.statusCode));
-    } on AuthorizationException catch (e, s) {
-      dev.log(e.runtimeType.toString(), error: e, stackTrace: s);
-      return Left(AuthorizationFailure(e.message));
-    } on ParsingException catch (e, s) {
-      dev.log(e.runtimeType.toString(), error: e, stackTrace: s);
-      return Left(ParsingFailure(e.message));
+    } on AppException catch (e, s) {
+      dev.log(e.toString(), name: 'safeCall', error: e, stackTrace: s);
+      return Left(switch (e) {
+        NetworkException() => NetworkFailure(e.message),
+        AuthorizationException() => AuthorizationFailure(e.message),
+        ServerException(:final statusCode, :final serverMessage) =>
+          ServerFailure(e.message, statusCode: statusCode, serverMessage: serverMessage),
+        ParsingException() => ParsingFailure(e.message),
+      });
+    } on DatabaseException catch (e, s) {
+      dev.log(e.toString(), name: 'safeCall', error: e, stackTrace: s);
+      return Left(DatabaseFailure(e.toString()));
     } catch (e, s) {
-      dev.log(e.runtimeType.toString(), error: e, stackTrace: s);
+      dev.log(e.toString(), name: 'safeCall', error: e, stackTrace: s);
       return Left(UnknownFailure(e.toString()));
     }
   }

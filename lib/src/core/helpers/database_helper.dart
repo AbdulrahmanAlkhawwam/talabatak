@@ -11,8 +11,7 @@ abstract class DatabaseHelper {
 
   Future<int> insert(String table, Map<String, dynamic> data);
 
-  Future<int> update(String table, Map<String, Object?> values,
-      {String? where, List? args});
+  Future<int> update(String table, Map<String, Object?> values, {String? where, List? args});
 
   Future<int> delete(String table, {String? where, List? args});
 
@@ -29,7 +28,13 @@ class DatabaseHelperImpl implements DatabaseHelper {
     final database = await openDatabase(
       path.join(dbPath, databaseFile),
       onCreate: onCreate,
-      version: 1,
+      // Version 2 adds the description column. The cart is only a draft,
+      // so an old one is simply dropped.
+      onUpgrade: (db, _, __) async {
+        await db.execute('DROP TABLE IF EXISTS $cartTable');
+        await onCreate(db, 2);
+      },
+      version: 2,
     );
     return DatabaseHelperImpl._(database);
   }
@@ -59,12 +64,13 @@ class DatabaseHelperImpl implements DatabaseHelper {
     await db.execute(
       """CREATE TABLE $cartTable(
           id            INTEGER PRIMARY KEY       NOT NULL,
-          store_Id      INTEGER                   NOT NULL, 
+          store_Id      INTEGER                   NOT NULL,
           category_Id   INTEGER                   NOT NULL,
           quantity      INTEGER                   NOT NULL,
           image         TEXT                      NOT NULL,
           price         TEXT                      NOT NULL,
-          product_name  TEXT                      NOT NULL
+          product_name  TEXT                      NOT NULL,
+          description   TEXT
       )""",
     );
   }

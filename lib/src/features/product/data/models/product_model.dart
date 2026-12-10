@@ -1,7 +1,7 @@
 import '../../domain/entities/product.dart';
 
 class ProductModel extends Product {
-  ProductModel({
+  const ProductModel({
     required super.id,
     required super.storeId,
     required super.categoryId,
@@ -12,16 +12,17 @@ class ProductModel extends Product {
     required super.quantity,
   });
 
-  factory ProductModel.fromMap(Map<String, dynamic> json, bool isOrder) =>
-      ProductModel(
-        id: json["id"],
-        storeId: json["store_Id"],
-        categoryId: json["category_Id"],
-        price: double.parse(json["price"]),
-        name: json["product_name"],
-        description: json["description"],
-        quantity: isOrder ? json["pivot"]["quantity"] : json["quantity"],
-        image: json["image"],
+  /// Reads a product from the API or a cart row. Products inside an order
+  /// carry the ordered amount in `pivot.quantity`.
+  factory ProductModel.fromMap(Map<String, dynamic> json) => ProductModel(
+        id: json['id'],
+        storeId: json['store_Id'],
+        categoryId: json['category_Id'],
+        name: json['product_name'],
+        description: json['description'],
+        image: json['image'] ?? '',
+        price: double.parse('${json['price']}'),
+        quantity: json['pivot']?['quantity'] ?? json['quantity'] ?? 1,
       );
 
   factory ProductModel.fromEntity(Product product) => ProductModel(
@@ -35,13 +36,14 @@ class ProductModel extends Product {
         quantity: product.quantity,
       );
 
-  Map<String, dynamic> toJson() => {
-        "id": id,
-        "store_Id": storeId,
-        "category_Id": categoryId,
-        "quantity": 1,
-        "image": image,
-        "price": price.toString(),
-        "product_name": name,
+  Map<String, Object?> toCartRow(int amount) => {
+        'id': id,
+        'store_Id': storeId,
+        'category_Id': categoryId,
+        'product_name': name,
+        'description': description,
+        'image': image,
+        'price': price.toString(),
+        'quantity': amount,
       };
 }

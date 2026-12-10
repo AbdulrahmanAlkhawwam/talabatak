@@ -1,296 +1,124 @@
+import 'dart:ui' as ui;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:program_language_project/src/core/components/screens/error_screen.dart';
-import 'package:program_language_project/src/core/localization/keys.g.dart';
-import 'package:program_language_project/src/core/utils/app_image.dart';
-import 'package:program_language_project/src/features/favorite/presentation/pages/favorites_screen.dart';
-import 'package:program_language_project/src/features/home/presentation/manger/bloc/user/user_bloc.dart';
 
-import '../../../../core/components/app_button.dart';
-import '../../../../core/components/bounded_list_view.dart';
-import '../../../../core/components/dialogs/lang_dialog.dart';
-import '../../../../core/components/dialogs/theme_dialog.dart';
-import '../../../../core/constants/env.dart';
-import '../../../../core/constants/res.dart';
-import '../../../../core/constants/styles.dart';
-import '../../../../core/service_locator/service_locator.dart';
+import '../../../../core/localization/keys.g.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
-import '../../../home/presentation/manger/cubit/main/main_cubit.dart';
-import '../manger/bloc/auth_bloc.dart';
+import '../../../../core/utils/load_status.dart';
+import '../../../../core/widgets/common.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../home/presentation/bloc/user_bloc.dart';
+import '../bloc/auth_bloc.dart';
 import 'edit_profile_screen.dart';
-import 'login_screen.dart';
+import 'location_preview.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({
-    super.key,
-  });
+  const ProfileScreen({super.key});
+
+  Future<void> _delete(BuildContext context) async {
+    final ok = await confirmAction(
+      context,
+      title: LocaleKeys.profile_delete_title.tr(),
+      body: LocaleKeys.profile_delete_body.tr(),
+      confirmLabel: LocaleKeys.common_delete.tr(),
+    );
+    if (ok && context.mounted) context.read<UserBloc>().add(AccountDeleted());
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl.get<MainCubit>(),
-      child: BlocListener<AuthBloc, AuthState>(
-        listener: (context, state) {
-          if (state.status == AuthStatus.unauthorized) {
-            context.pushReplacement(LoginScreen());
-          }
-        },
-        child: BlocBuilder<UserBloc, UserState>(
-          builder: (context, state) {
-            final cubit = context.read<MainCubit>();
-            return Scaffold(
-              appBar: AppBar(
-                actions: [
-                  IconButton(
-                    onPressed: () => showMenu(
-                      context: context,
-                      position: RelativeRect.fromLTRB(context.isLTR ? 200 : 0,
-                          0, context.isRTL ? 200 : 0, 0),
-                      color: context.colors.surfaceContainer,
-                      elevation: appBor,
-                      items: [
-                        PopupMenuItem(
-                          child: TextButton(
-                            onPressed: () {
-                              context.pop();
-                              context.push(
-                                EditProfileScreen(
-                                  fNameController: TextEditingController(
-                                    text: state.user?.firstName,
-                                  ),
-                                  lNameController: TextEditingController(
-                                    text: state.user?.lastName,
-                                  ),
-                                  phoneController: TextEditingController(
-                                    text: state.user?.phone.toString(),
-                                  ),
-                                  location: state.user?.location,
-                                ),
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.edit_outlined,
-                                  color: context.colors.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  LocaleKeys.profile_more_edit.tr(),
-                                  style: context.textTheme.labelMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        PopupMenuItem(
-                          child: TextButton(
-                            onPressed: () async {
-                              context.pop();
-                              await showDialog(
-                                context: context,
-                                builder: (context) => LangDialog(),
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.g_translate,
-                                  color: context.colors.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  LocaleKeys.profile_more_lang.tr(),
-                                  style: context.textTheme.labelMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        PopupMenuItem(
-                          child: TextButton(
-                            onPressed: () async {
-                              context.pop();
-                              await showDialog(
-                                  context: context,
-                                  builder: (context) => ThemeDialog());
-                            },
-                            child: Row(
-                              children: [
-                                Icon(
-                                  context.isDark
-                                      ? Icons.light_mode_outlined
-                                      : Icons.dark_mode_outlined,
-                                  color: context.colors.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  LocaleKeys.profile_more_theme.tr(),
-                                  style: context.textTheme.labelMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        PopupMenuItem(
-                          child: TextButton(
-                            onPressed: () {
-                              context.pop();
-                              context.push(FavoritesScreen());
-                            },
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.favorite_border_rounded,
-                                  color: context.colors.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  LocaleKeys.profile_more_favorite.tr(),
-                                  style: context.textTheme.labelMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    icon: Icon(Icons.more_vert_outlined),
-                  ),
-                ],
+    final state = context.watch<UserBloc>().state;
+    final user = state.user;
+    final text = context.textTheme;
+    return BlocListener<UserBloc, UserState>(
+      listenWhen: (_, s) => s.message != null,
+      listener: (context, s) => context.showError(s.message!),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(LocaleKeys.profile_title.tr()),
+          actions: [
+            if (user != null)
+              IconButton(
+                tooltip: LocaleKeys.profile_edit.tr(),
+                onPressed: () => context.push(EditProfileScreen(user: user)),
+                icon: const Icon(Icons.edit_outlined),
               ),
-              body: switch (state.status) {
-                UserStatus.error => ErrorScreen(errorMessage: state.message!),
-                _ => SafeArea(
-                    child: BoundedListView(
-                      padding: EdgeInsets.all(36),
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(60),
-                          child: AppImage(
-                            height: 120,
-                            width: 120,
-                            fit: BoxFit.cover,
-                            state.user?.imagePath == null
-                                ? null
-                                : cubit.image(state.user!.imagePath ?? ''),
-                            errorWidget: AppImage(
-                              Theme.of(context).brightness == Brightness.light
-                                  ? Res.unknownUserLight
-                                  : Res.unknownUserDark,
-                              height: 120,
-                              width: 120,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 42),
-                        Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: context.colors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(appBor),
-                          ),
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          margin: EdgeInsets.symmetric(vertical: 12),
-                          child: Row(
-                            children: [
-                              Icon(Icons.person_outlined),
-                              const SizedBox(width: 12),
-                              Text(
-                                state.user?.firstName ?? "first name",
-                                style: context.textTheme.bodySmall,
-                              )
-                            ],
-                          ),
-                        ),
-                        Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: context.colors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(appBor),
-                          ),
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          margin: EdgeInsets.symmetric(vertical: 12),
-                          child: Row(
-                            children: [
-                              Icon(Icons.person_outlined),
-                              const SizedBox(width: 12),
-                              Text(
-                                state.user?.lastName ?? "last name",
-                                style: context.textTheme.bodySmall,
-                              )
-                            ],
-                          ),
-                        ),
-                        Container(
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: context.colors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(appBor),
-                          ),
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          margin: EdgeInsets.symmetric(vertical: 12),
-                          child: Row(
-                            children: [
-                              Icon(Icons.phone_outlined),
-                              const SizedBox(width: 12),
-                              Text(
-                                "0${state.user?.phone}",
-                                style: context.textTheme.bodySmall,
-                              )
-                            ],
-                          ),
-                        ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: context.colors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(appBor),
-                          ),
-                          padding: EdgeInsets.all(8),
-                          margin: EdgeInsets.symmetric(vertical: 12),
-                          child: ClipRRect(
-                              borderRadius: BorderRadius.circular(4),
-                              child: state.user?.location == null
-                                  ? Container(
-                                      height: context.height / 5,
-                                      color: context.colors.secondaryContainer
-                                          .withOpacity(0.3),
-                                      child: Center(
-                                        child: Text(
-                                          "There are no Location",
-                                          style: context.textTheme.labelLarge
-                                              ?.copyWith(
-                                            color: context.colors.secondary,
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                  : AppImage(
-                                      height: context.height / 5,
-                                      'https://api.tomtom.com/map/1/staticimage?layer=basic&style=main&format=png&zoom=6&center=${state.user?.location?.longitude}%2C%20${state.user?.location?.latitude}&width=1024&height=512&view=Unified&key=${Env.map}')),
-                        ),
-                        SizedBox(height: 24),
-                        AppButton(
-                          isLoading: state.status == UserStatus.loading,
-                          text: LocaleKeys.profile_logout.tr(),
-                          background: context.colors.errorContainer,
-                          textColor: context.colors.onErrorContainer,
-                          splash: context.colors.error,
-                          onPressed: () =>
-                              context.read<AuthBloc>().add(Logout()),
-                        ),
-                        SizedBox(height: 20),
-                      ],
-                    ),
-                  )
-              },
-            );
-          },
+          ],
         ),
+        body: switch (state.status) {
+          _ when user != null => ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              children: [
+                Center(child: InitialsAvatar(user.initials, radius: 48)),
+                const SizedBox(height: Insets.md),
+                Text(
+                  user.fullName,
+                  textAlign: TextAlign.center,
+                  style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: Insets.xl),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.person_outline_rounded),
+                        title: Text(user.fullName),
+                      ),
+                      const Divider(indent: 56),
+                      ListTile(
+                        leading: const Icon(Icons.phone_outlined),
+                        title: Text(user.displayPhone,
+                            textDirection: ui.TextDirection.ltr, textAlign: TextAlign.start),
+                      ),
+                    ],
+                  ),
+                ),
+                SectionHeaderPadding(LocaleKeys.profile_location.tr()),
+                LocationPreview(
+                  location: user.location,
+                  onTap: () => context.push(EditProfileScreen(user: user)),
+                ),
+                const SizedBox(height: Insets.xxl),
+                FilledButton.icon(
+                  onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(LocaleKeys.profile_logout.tr()),
+                ),
+                const SizedBox(height: Insets.sm),
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: context.colors.error),
+                  onPressed: state.saving ? null : () => _delete(context),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: Text(LocaleKeys.profile_delete.tr()),
+                ),
+              ],
+            ),
+          LoadStatus.error => ErrorView(
+              message: state.message,
+              onRetry: () => context.read<UserBloc>().add(ProfileRequested()),
+            ),
+          _ => const LoadingView(),
+        },
       ),
     );
   }
+}
+
+/// A small label above a card, aligned with the card's edge.
+class SectionHeaderPadding extends StatelessWidget {
+  final String title;
+
+  const SectionHeaderPadding(this.title, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, Insets.xl, 4, Insets.sm),
+        child: Text(
+          title,
+          style: context.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      );
 }

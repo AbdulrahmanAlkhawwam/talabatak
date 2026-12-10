@@ -1,105 +1,138 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:program_language_project/src/features/home/presentation/manger/bloc/cart/cart_bloc.dart';
 
-import '../../../../core/constants/styles.dart';
-import '../../../../core/service_locator/service_locator.dart';
+import '../../../../core/localization/keys.g.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
-import '../../../home/presentation/manger/cubit/main/main_cubit.dart';
-import '../../../product/presentation/widgets/product_item.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/common.dart';
 import '../../domain/entities/order.dart';
+import '../bloc/order_bloc.dart';
+import '../widgets/order_status_badge.dart';
 
 class OrderDetailsScreen extends StatelessWidget {
-  final Order order;
+  final int orderId;
 
-  const OrderDetailsScreen({
-    super.key,
-    required this.order,
-  });
+  const OrderDetailsScreen({super.key, required this.orderId});
+
+  Future<void> _cancel(BuildContext context) async {
+    final ok = await confirmAction(
+      context,
+      title: LocaleKeys.orders_cancel_title.tr(),
+      body: LocaleKeys.orders_cancel_body.tr(),
+      confirmLabel: LocaleKeys.orders_cancel.tr(),
+      cancelLabel: LocaleKeys.orders_keep.tr(),
+    );
+    if (ok && context.mounted) context.read<OrderBloc>().add(OrderCancelled(orderId));
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl.get<MainCubit>(),
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-              onPressed: () => context.pop(),
-              icon: Icon(Icons.arrow_back_ios_new)),
-        ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.colors.secondaryContainer.withOpacity(0.3),
-                border: Border.all(
-                    color: context.colors.secondary.withOpacity(0.7), width: 2),
-                borderRadius: BorderRadius.circular(appBor),
-              ),
-              child: Column(
-                children: [
-                  Row(
+    return BlocConsumer<OrderBloc, OrderState>(
+      listenWhen: (_, s) => s.message != null || s.cancelled,
+      listener: (context, s) => s.message != null
+          ? context.showError(s.message!)
+          : context.showSuccess(LocaleKeys.orders_cancelled_done.tr()),
+      builder: (context, state) {
+        final order = state.byId(orderId);
+        if (order == null) return Scaffold(appBar: AppBar());
+        final text = context.textTheme;
+        return Scaffold(
+          appBar: AppBar(title: Text(LocaleKeys.orders_number.tr(args: ['${order.id}']))),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(Insets.lg),
+                  child: Row(
                     children: [
-                      Icon(Icons.calendar_month_outlined),
-                      SizedBox(width: 12),
-                      Text(
-                        DateFormat("MM/dd - HH:mm").format(order.updatedAt),
-                        style: context.textTheme.bodySmall,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              LocaleKeys.orders_details.tr(),
+                              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              LocaleKeys.orders_placed
+                                  .tr(args: [order.createdAt.friendly(context)]),
+                              style:
+                                  text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
                       ),
+                      OrderStatusBadge(order.status),
                     ],
                   ),
-                  SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(Icons.lens_blur),
-                      SizedBox(width: 12),
-                      Text(
-                        order.status,
-                        style: context.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.attach_money,
-                        color: context.colors.onPrimaryContainer,
-                      ),
-                      SizedBox(width: 12),
-                      Text(
-                        order.price.toString(),
-                        style: context.textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Text("Products :-"),
-            ),
-            Expanded(
-                child: ListView.separated(
-              padding: EdgeInsets.all(16),
-              itemBuilder: (context, index) => ProductItem(
-                inCartScreen: false,
-                inShop: false,
-                product: order.products![index],
+              const SizedBox(height: Insets.md),
+              Card(
+                child: Column(
+                  children: [
+                    for (final p in order.products)
+                      ListTile(
+                        contentPadding:
+                            const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 4),
+                        leading: AppImage(p.image,
+                            width: 48, height: 48, borderRadius: BorderRadius.circular(Radii.sm)),
+                        title: Text(p.name,
+                            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                        subtitle: Text('${p.price.asPrice} × ${p.quantity}'),
+                        trailing: Text(p.total.asPrice, style: text.titleSmall),
+                      ),
+                    const Divider(indent: Insets.lg, endIndent: Insets.lg),
+                    Padding(
+                      padding: const EdgeInsets.all(Insets.lg),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              LocaleKeys.cart_total.tr(),
+                              style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          Text(
+                            order.price.asPrice,
+                            style: text.titleMedium?.copyWith(
+                              color: context.colors.primary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemCount: order.products!.length,
-            ))
-          ],
-        ),
-        // todo : don't forget to fix this 
-        // floatingActionButton: FloatingActionButton(onPressed: () => context.read<CartBloc>().add(SaveChange(order)),),
-      ),
+            ],
+          ),
+          bottomNavigationBar: order.status != OrderStatus.pending
+              ? null
+              : SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: context.colors.error,
+                        side: BorderSide(color: context.colors.error),
+                      ),
+                      onPressed: state.cancellingId == order.id ? null : () => _cancel(context),
+                      icon: state.cancellingId == order.id
+                          ? const SizedBox.square(
+                              dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.cancel_outlined),
+                      label: Text(LocaleKeys.orders_cancel.tr()),
+                    ),
+                  ),
+                ),
+        );
+      },
     );
   }
 }

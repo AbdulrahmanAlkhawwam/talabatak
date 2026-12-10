@@ -4,7 +4,6 @@ import '../../../../core/errors/failures.dart';
 import '../../../../core/use_case/use_case.dart';
 import '../repositories/auth_repository.dart';
 
-
 class CheckTokenUC extends UseCaseNoParam {
   final AuthRepository repository;
 
@@ -12,6 +11,6 @@ class CheckTokenUC extends UseCaseNoParam {
 
   @override
   Future<Either<Failure, bool>> call() async {
-    return  await repository.checkToken();
+    return await repository.checkToken();
   }
 }
