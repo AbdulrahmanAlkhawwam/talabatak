@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  flutter_svg: ^2.0.15
   shimmer: ^3.0.0
   shared_preferences: ^2.3.3
   sqflite: ^2.4.1
@@ -39,7 +38,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/svgs/
     - assets/locales/
     - assets/images/
     # Copies of the demo server's pictures, used when the server can't serve them.

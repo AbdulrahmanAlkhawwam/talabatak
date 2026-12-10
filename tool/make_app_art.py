@@ -4,7 +4,7 @@
 
 Writes assets/images/welcome.png (welcome screen) and the plated dishes
 under the login and sign-up titles (login_dish.png, register_dish.png).
-The logo is drawn by hand in assets/svgs/logo.svg.
+The logo is the helmet from the design file, assets/images/helmet.png.
 """
 import random
 from pathlib import Path
