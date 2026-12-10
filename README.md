@@ -1,8 +1,11 @@
 # FlashyCart
 
-A food and shopping delivery app built with Flutter. Browse shops by type, open a shop's menu,
-add dishes to the cart, place and track orders, and keep a list of favourites. The app is fully
-bilingual (Arabic and English, with right-to-left layout) and has light and dark themes.
+A food delivery app built with Flutter. Browse shops by type, open a shop's menu, add dishes to
+the cart, place and track orders, and keep a list of favourites. The app is fully bilingual
+(Arabic and English, with right-to-left layout) and has light and dark themes.
+
+The backend is a small NestJS API in its own repository,
+[flashycart-api](https://github.com/AbdulrahmanAlkhawwam/flashycart-api), ready to deploy on Vercel.
 
 | Welcome | Home | Shop | Search |
 |---|---|---|---|
@@ -14,6 +17,7 @@ bilingual (Arabic and English, with right-to-left layout) and has light and dark
 
 ## Features
 
+- **Onboarding:** a first-run screen, shown once.
 - **Accounts:** sign up with a phone number and a 6-digit verification code, log in, edit your
   name and delivery location on a map, log out or delete the account.
 - **Shops:** filter by type, see which shops are open, browse each shop's dishes by category.
@@ -24,9 +28,16 @@ bilingual (Arabic and English, with right-to-left layout) and has light and dark
 - **Settings:** Arabic or English, light, dark or system theme.
 - Loading skeletons, empty states and clear error messages with a retry button on every screen.
 
+**Built with** Flutter and Dart, `flutter_bloc` for state, `get_it` for dependency injection,
+`dartz` for results, `easy_localization` for Arabic and English, `sqflite` for the cart,
+`flutter_osm_plugin` (OpenStreetMap) for picking a location, and Google Fonts (Poppins, and
+Cairo for Arabic).
+
 ## Running it
 
-You need a recent Flutter (tested with 3.47) and the backend running (see [backend/README.md](backend/README.md)).
+You need a recent Flutter (tested with 3.47) and the API: either your Vercel deployment of
+[flashycart-api](https://github.com/AbdulrahmanAlkhawwam/flashycart-api), or a copy running
+locally (`backend/` in this repository holds the same code; see its README).
 
 The app reads its settings at build time from `.env`:
 
@@ -64,8 +75,8 @@ lib/
     data/                      remote and local data sources, models, repositories
     domain/                    entities, repository contracts, use cases
     presentation/              blocs/cubits, pages and widgets
-backend/                       NestJS demo API with sample shops and dishes
-tool/make_app_art.py           draws the welcome art and the dishes on the login screens
+backend/                       the demo API (also published as flashycart-api)
+tool/make_app_art.py           draws the home banner art and the dishes on the login screens
 tool/make_app_icons.py         builds the Android and iOS icons from assets/images/helmet.png
 ```
 
@@ -75,3 +86,8 @@ Translations live in `assets/locales/` and their keys are generated with:
 ```bash
 dart run easy_localization:generate -S assets/locales -f keys -o keys.g.dart -O lib/src/core/localization
 ```
+
+## Team
+
+Built by Abdulrahman Alkhawwam, Diaa Almasri and Muneer Alkanafani. The visual design (colours,
+onboarding rider and helmet logo) follows the team's Figma design.
