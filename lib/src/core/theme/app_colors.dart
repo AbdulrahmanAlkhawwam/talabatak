@@ -7,6 +7,9 @@ abstract final class AppColors {
   static const green = Color(0xFF30C68D);
   static const amber = Color(0xFFE59A1A);
 
+  /// The warm off-white of the design's icon tile.
+  static const paper = Color(0xFFF2F0EF);
+
   static const light = ColorScheme(
     brightness: Brightness.light,
     primary: red,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
@@ -25,54 +26,59 @@ class AuthLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: Insets.xl),
-          children: [
-            SizedBox(
-              height: 48,
-              child: showBack
-                  ? const Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: Insets.xs),
-                        child: BackButton(),
-                      ),
-                    )
-                  : null,
-            ),
-            const SizedBox(height: Insets.md),
-            Padding(
-              padding: Insets.screen,
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                style: context.textTheme.headlineLarge?.copyWith(
-                  color: context.colors.primary,
-                  fontWeight: FontWeight.w800,
-                ),
+    // No app bar here, so set the status bar icons ourselves (the red
+    // onboarding screen before this one leaves them white).
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: context.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: Insets.xl),
+            children: [
+              SizedBox(
+                height: 48,
+                child: showBack
+                    ? const Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(start: Insets.xs),
+                          child: BackButton(),
+                        ),
+                      )
+                    : null,
               ),
-            ),
-            if (subtitle != null)
+              const SizedBox(height: Insets.md),
               Padding(
-                padding: Insets.screen.copyWith(top: Insets.sm),
+                padding: Insets.screen,
                 child: Text(
-                  subtitle!,
+                  title,
                   textAlign: TextAlign.center,
-                  style: context.textTheme.bodyMedium
-                      ?.copyWith(color: context.colors.onSurfaceVariant),
+                  style: context.textTheme.headlineLarge?.copyWith(
+                    color: context.colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            if (image != null) _Dish(image!) else const SizedBox(height: Insets.xxl),
-            Padding(
-              padding: Insets.screen,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
+              if (subtitle != null)
+                Padding(
+                  padding: Insets.screen.copyWith(top: Insets.sm),
+                  child: Text(
+                    subtitle!,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.bodyMedium
+                        ?.copyWith(color: context.colors.onSurfaceVariant),
+                  ),
+                ),
+              if (image != null) _Dish(image!) else const SizedBox(height: Insets.xxl),
+              Padding(
+                padding: Insets.screen,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

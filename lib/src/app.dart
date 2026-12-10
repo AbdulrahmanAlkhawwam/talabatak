@@ -59,17 +59,7 @@ class _AppState extends State<App> {
               localizationsDelegates: context.localizationDelegates,
               supportedLocales: context.supportedLocales,
               locale: locale,
-              home: BlocBuilder<AuthBloc, AuthState>(
-                buildWhen: (a, b) => a.status != b.status,
-                builder: (context, auth) => switch (auth.status) {
-                  AuthStatus.checking => const SplashScreen(),
-                  AuthStatus.unverified => const OtpScreen(),
-                  AuthStatus.signedIn => MainScreen.create(),
-                  AuthStatus.signedOut => sl<StorageHelper>().getBool(welcomeSeenKey) == true
-                      ? const LoginScreen()
-                      : const WelcomeScreen(),
-                },
-              ),
+              home: const _AuthGate(),
             );
           }),
         ),
@@ -99,6 +89,39 @@ class _SessionScope extends StatelessWidget {
         BlocProvider(create: (_) => sl<OrderBloc>()..add(OrdersRequested())),
       ],
       child: child,
+    );
+  }
+}
+
+/// Picks the first screen from the sign-in state. When that state changes it
+/// closes any screens opened on top (such as sign-up), so the new one shows.
+class _AuthGate extends StatefulWidget {
+  const _AuthGate();
+
+  @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
+  bool _welcomeSeen = sl<StorageHelper>().getBool(welcomeSeenKey) == true;
+
+  Future<void> _start() async {
+    await sl<StorageHelper>().setBool(welcomeSeenKey, true);
+    if (mounted) setState(() => _welcomeSeen = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<AuthBloc, AuthState>(
+      listenWhen: (a, b) => a.status != b.status,
+      listener: (context, _) => Navigator.of(context).popUntil((route) => route.isFirst),
+      buildWhen: (a, b) => a.status != b.status,
+      builder: (context, auth) => switch (auth.status) {
+        AuthStatus.checking => const SplashScreen(),
+        AuthStatus.unverified => const OtpScreen(),
+        AuthStatus.signedIn => MainScreen.create(),
+        AuthStatus.signedOut => _welcomeSeen ? const LoginScreen() : WelcomeScreen(onStart: _start),
+      },
     );
   }
 }

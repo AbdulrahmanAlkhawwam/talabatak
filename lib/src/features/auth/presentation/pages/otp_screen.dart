@@ -48,12 +48,16 @@ class _OtpScreenState extends State<OtpScreen> {
         duration: const Duration(seconds: 12),
         content: Row(
           children: [
-            const Icon(Icons.sms_outlined, color: Colors.white),
+            Icon(Icons.sms_outlined, color: context.colors.onInverseSurface),
             const SizedBox(width: Insets.md),
             Expanded(
               child: Text(
                 LocaleKeys.auth_otp_demo_code.tr(args: [code]),
-                style: const TextStyle(fontWeight: FontWeight.w600, letterSpacing: 1),
+                style: TextStyle(
+                  color: context.colors.onInverseSurface,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1,
+                ),
               ),
             ),
           ],

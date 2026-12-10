@@ -157,7 +157,9 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
-        contentTextStyle: text.bodyMedium,
+        backgroundColor: colors.inverseSurface,
+        contentTextStyle: text.bodyMedium?.copyWith(color: colors.onInverseSurface),
+        actionTextColor: colors.inversePrimary,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colors.surfaceContainerLow,

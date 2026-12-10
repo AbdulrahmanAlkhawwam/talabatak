@@ -8,9 +8,9 @@ bilingual (Arabic and English, with right-to-left layout) and has light and dark
 |---|---|---|---|
 | ![Welcome](docs/screenshots/welcome.png) | ![Home](docs/screenshots/home.png) | ![Shop](docs/screenshots/shop.png) | ![Search](docs/screenshots/search.png) |
 
-| Arabic | Verification |
-|---|---|
-| ![Home in Arabic](docs/screenshots/home-arabic.png) | ![Verification code](docs/screenshots/verification.png) |
+| Login | Verification | Arabic |
+|---|---|---|
+| ![Login](docs/screenshots/login.png) | ![Verification code with the demo code](docs/screenshots/verification.png) | ![Home in Arabic](docs/screenshots/home-arabic.png) |
 
 ## Features
 
@@ -66,7 +66,7 @@ lib/
     presentation/              blocs/cubits, pages and widgets
 backend/                       NestJS demo API with sample shops and dishes
 tool/make_app_art.py           draws the welcome art and the dishes on the login screens
-tool/make_app_icons.py         builds the Android and iOS icons from assets/svgs/logo.svg
+tool/make_app_icons.py         builds the Android and iOS icons from assets/images/helmet.png
 ```
 
 State is handled with `flutter_bloc`; dependencies are registered with `get_it`.

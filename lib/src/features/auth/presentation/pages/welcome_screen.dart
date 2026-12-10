@@ -2,72 +2,78 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../core/constants/strings.dart';
-import '../../../../core/helpers/storage_helper.dart';
 import '../../../../core/localization/keys.g.dart';
-import '../../../../core/service_locator/service_locator.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
-import '../../../../core/widgets/common.dart';
-import 'login_screen.dart';
 
-/// First-run screen. After "Get started" it is not shown again.
+/// First-run screen, after the design file. "Get started" calls [onStart],
+/// which remembers it was seen and shows the login screen.
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  final VoidCallback onStart;
 
-  Future<void> _start(BuildContext context) async {
-    await sl<StorageHelper>().setBool(welcomeSeenKey, true);
-    if (!context.mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
-  }
+  const WelcomeScreen({super.key, required this.onStart});
 
   @override
   Widget build(BuildContext context) {
-    final text = context.textTheme;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: AppColors.red,
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const AppLogo(size: 44, onRed: true, showName: true),
-                const SizedBox(height: Insets.xl),
-                Text(
-                  LocaleKeys.welcome_title.tr(),
-                  style: text.displaySmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: Insets.md),
-                Text(
-                  LocaleKeys.welcome_body.tr(),
-                  style: text.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
-                ),
-                Expanded(
-                  child: Center(child: Image.asset('assets/images/welcome.png')),
-                ),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppColors.red,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final w = box.maxWidth;
+              final h = box.maxHeight;
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // The rider from the design, larger than the screen so it
+                  // runs off both edges.
+                  Positioned(
+                    top: h * 0.16,
+                    left: -w * 0.22,
+                    width: w * 1.5,
+                    child: Image.asset(
+                      'assets/images/rider.webp',
+                      excludeFromSemantics: true,
+                      fit: BoxFit.contain,
                     ),
-                    onPressed: () => _start(context),
-                    child: Text(LocaleKeys.welcome_start.tr()),
                   ),
-                ),
-              ],
-            ),
+                  Positioned(
+                    top: h * 0.08,
+                    left: Insets.xl,
+                    right: Insets.xl,
+                    child: Text(
+                      LocaleKeys.welcome_title.tr(),
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.displayMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                        shadows: const [Shadow(color: Color(0x55000000), blurRadius: 12)],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: Insets.xl,
+                    child: FractionallySizedBox(
+                      widthFactor: 0.8,
+                      child: FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.red,
+                        ),
+                        onPressed: onStart,
+                        child: Text(LocaleKeys.welcome_start.tr()),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

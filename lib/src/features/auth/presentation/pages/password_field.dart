@@ -61,10 +61,9 @@ class PhoneField extends StatelessWidget {
         validator: Validators.phone,
         // Phone numbers read left to right in Arabic too.
         textDirection: ui.TextDirection.ltr,
+        // A plain hint like the other fields; the error explains the 09… format.
         decoration: InputDecoration(
-          hintText: '09XXXXXXXX',
-          labelText: LocaleKeys.auth_fields_phone.tr(),
-          floatingLabelBehavior: FloatingLabelBehavior.never,
+          hintText: LocaleKeys.auth_fields_phone.tr(),
           counterText: '',
         ),
       );

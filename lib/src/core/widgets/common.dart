@@ -1,6 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../localization/keys.g.dart';
@@ -11,7 +10,7 @@ import '../utils/app_context.dart';
 class AppLogo extends StatelessWidget {
   final double size;
 
-  /// On a red background the tile turns white so the helmet stands out.
+  /// On a red background the tile turns light, like the design's icon tile.
   final bool onRed;
 
   /// Adds the FLASHYCART name next to the tile.
@@ -24,14 +23,15 @@ class AppLogo extends StatelessWidget {
     final tile = Container(
       width: size,
       height: size,
-      padding: EdgeInsets.all(size * 0.1),
+      padding: EdgeInsets.all(size * 0.12),
       decoration: BoxDecoration(
-        color: onRed ? Colors.white : context.colors.primary,
+        color: onRed ? AppColors.paper : context.colors.primary,
         borderRadius: BorderRadius.circular(size * 0.24),
       ),
-      child: SvgPicture.asset(
-        'assets/svgs/logo.svg',
-        semanticsLabel: showName ? null : LocaleKeys.app_name.tr(),
+      // The delivery helmet from the design file.
+      child: Image.asset(
+        'assets/images/helmet.png',
+        semanticLabel: showName ? null : LocaleKeys.app_name.tr(),
       ),
     );
     if (!showName) return tile;
