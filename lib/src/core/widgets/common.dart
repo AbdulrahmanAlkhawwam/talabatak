@@ -13,7 +13,7 @@ class AppLogo extends StatelessWidget {
   /// On a red background the tile turns light, like the design's icon tile.
   final bool onRed;
 
-  /// Adds the FLASHYCART name next to the tile.
+  /// Adds the TALABATAK name next to the tile.
   final bool showName;
 
   const AppLogo({super.key, this.size = 40, this.onRed = false, this.showName = false});
@@ -42,7 +42,7 @@ class AppLogo extends StatelessWidget {
         SizedBox(width: size * 0.28),
         // The brand name is always Latin, so it keeps Poppins in Arabic too.
         Text(
-          'FLASHYCART',
+          'TALABATAK',
           style: GoogleFonts.poppins(
             fontSize: size * 0.46,
             fontWeight: FontWeight.w800,

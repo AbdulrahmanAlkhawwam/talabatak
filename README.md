@@ -1,11 +1,11 @@
-# FlashyCart
+# Talabatak
 
-A food delivery app built with Flutter. Browse shops by type, open a shop's menu, add dishes to
+A food delivery app built with Flutter. Its name, Talabatak (طلباتك), means "your orders". Browse shops by type, open a shop's menu, add dishes to
 the cart, place and track orders, and keep a list of favourites. The app is fully bilingual
 (Arabic and English, with right-to-left layout) and has light and dark themes.
 
 The backend is a small NestJS API in its own repository,
-[flashycart-api](https://github.com/AbdulrahmanAlkhawwam/flashycart-api), ready to deploy on Vercel.
+[talabatak-api](https://github.com/AbdulrahmanAlkhawwam/talabatak-api), ready to deploy on Vercel.
 
 | Welcome | Home | Shop | Search |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Cairo for Arabic).
 ## Running it
 
 You need a recent Flutter (tested with 3.47) and the API: either your Vercel deployment of
-[flashycart-api](https://github.com/AbdulrahmanAlkhawwam/flashycart-api), or a copy running
+[talabatak-api](https://github.com/AbdulrahmanAlkhawwam/talabatak-api), or a copy running
 locally (`backend/` in this repository holds the same code; see its README).
 
 The app reads its settings at build time from `.env`:
@@ -75,7 +75,7 @@ lib/
     data/                      remote and local data sources, models, repositories
     domain/                    entities, repository contracts, use cases
     presentation/              blocs/cubits, pages and widgets
-backend/                       the demo API (also published as flashycart-api)
+backend/                       the demo API (also published as talabatak-api)
 tool/make_app_art.py           draws the home banner art and the dishes on the login screens
 tool/make_app_icons.py         builds the Android and iOS icons from assets/images/helmet.png
 ```

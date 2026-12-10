@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Colours from the FlashyCart Figma design: a red brand colour, green for
+/// Colours from the Talabatak Figma design: a red brand colour, green for
 /// success states and a warm grey background.
 abstract final class AppColors {
   static const red = Color(0xFFEF2E29);

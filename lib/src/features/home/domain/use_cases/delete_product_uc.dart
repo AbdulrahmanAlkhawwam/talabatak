@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
-import 'package:program_language_project/src/core/errors/failures.dart';
-import 'package:program_language_project/src/core/use_case/use_case.dart';
-import 'package:program_language_project/src/features/home/domain/repositories/cart_repository.dart';
+import 'package:talabatak/src/core/errors/failures.dart';
+import 'package:talabatak/src/core/use_case/use_case.dart';
+import 'package:talabatak/src/features/home/domain/repositories/cart_repository.dart';
 
 class DeleteProductUC extends UseCase<void, DeleteProductParam> {
   final CartRepository repository;

@@ -52,7 +52,7 @@ class HttpHelperImpl implements HttpHelper {
   @override
   Future<dynamic> delete(String path) => _send(_Verb.delete, path);
 
-  /// HOST may be a full URL (https://flashycart.vercel.app) or host[:port].
+  /// HOST may be a full URL (https://talabatak-api.vercel.app) or host[:port].
   /// Without a scheme, local addresses use http and everything else https.
   late final Uri _base = _baseUri(host);
 
