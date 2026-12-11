@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../localization/keys.g.dart';
 import '../theme/app_theme.dart';
@@ -89,7 +90,7 @@ class ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => EmptyView(
-        icon: Icons.wifi_off_rounded,
+        icon: LucideIcons.wifiOff,
         title: message?.text ?? LocaleKeys.errors_generic.tr(),
         actionLabel: LocaleKeys.common_retry.tr(),
         onAction: onRetry,

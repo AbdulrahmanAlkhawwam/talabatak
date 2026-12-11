@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
@@ -84,7 +85,7 @@ class FavoriteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isFavorite = context.select<FavoriteBloc, bool>((b) => b.state.contains(product.id));
     final icon = Icon(
-      isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+      isFavorite ? Icons.favorite_rounded : LucideIcons.heart,
       color: isFavorite ? context.colors.primary : context.colors.onSurfaceVariant,
     );
     void toggle() => context.read<FavoriteBloc>().add(FavoriteToggled(product));

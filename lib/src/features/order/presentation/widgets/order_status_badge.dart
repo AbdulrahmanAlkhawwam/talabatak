@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/utils/app_context.dart';
@@ -27,17 +28,17 @@ class OrderStatusBadge extends StatelessWidget {
       OrderStatus.pending => (
           dark ? const Color(0xFFFFD08A) : const Color(0xFF8A5300),
           dark ? const Color(0xFF4A3510) : const Color(0xFFFFEBC7),
-          Icons.schedule_rounded,
+          LucideIcons.clock,
         ),
       OrderStatus.completed => (
           dark ? const Color(0xFFA2F5D5) : const Color(0xFF0B6B47),
           dark ? const Color(0xFF0F5139) : const Color(0xFFD6F8EA),
-          Icons.check_circle_rounded,
+          LucideIcons.circleCheck,
         ),
       OrderStatus.cancelled => (
           context.colors.onErrorContainer,
           context.colors.errorContainer,
-          Icons.cancel_rounded,
+          LucideIcons.circleX,
         ),
     };
     return StatusBadge(label: status.label, color: fg, background: bg, icon: icon);

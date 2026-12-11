@@ -114,7 +114,10 @@
     "completed": "Delivered",
     "cancelled": "Cancelled",
     "number": "Order #{}",
-    "items": "{} items",
+    "items": {
+      "one": "1 item",
+      "other": "{} items"
+    },
     "details": "Order details",
     "placed": "Placed {}",
     "cancel": "Cancel order",

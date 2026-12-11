@@ -1,10 +1,12 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/service_locator/service_locator.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_search_bar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../product/presentation/widgets/product_tile.dart';
 import '../../../shop/presentation/widgets/shop_card.dart';
@@ -27,58 +29,49 @@ class _SearchView extends StatefulWidget {
   State<_SearchView> createState() => _SearchViewState();
 }
 
-class _SearchViewState extends State<_SearchView> {
+class _SearchViewState extends State<_SearchView> with SingleTickerProviderStateMixin {
   final _field = TextEditingController();
+  late final _tabs = TabController(length: 2, vsync: this);
+
+  /// When the open tab has nothing but the other one has results, show those.
+  void _showTabWithResults(SearchState state) {
+    if (state.status != SearchStatus.done) return;
+    final counts = [state.shops.length, state.products.length];
+    final current = _tabs.index;
+    if (counts[current] == 0 && counts[1 - current] > 0) _tabs.animateTo(1 - current);
+  }
 
   @override
   void dispose() {
     _field.dispose();
+    _tabs.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SearchCubit>().state;
-    return DefaultTabController(
-      length: 2,
+    final cubit = context.read<SearchCubit>();
+    return BlocListener<SearchCubit, SearchState>(
+      listener: (_, state) => _showTabWithResults(state),
       child: Scaffold(
         appBar: AppBar(
+          toolbarHeight: AppSearchBar.height + 16,
           titleSpacing: 0,
           title: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 16),
-            child: TextField(
+            padding: const EdgeInsetsDirectional.only(end: 20),
+            child: AppSearchBar.field(
+              hint: LocaleKeys.home_search.tr(),
               controller: _field,
               autofocus: true,
-              textInputAction: TextInputAction.search,
-              onChanged: (v) {
-                setState(() {});
-                context.read<SearchCubit>().queryChanged(v);
-              },
-              decoration: InputDecoration(
-                hintText: LocaleKeys.search_hint.tr(),
-                prefixIcon: const Icon(Icons.search_rounded),
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                suffixIcon: _field.text.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: LocaleKeys.common_close.tr(),
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: () {
-                          _field.clear();
-                          context.read<SearchCubit>().queryChanged('');
-                          setState(() {});
-                        },
-                      ),
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(99)),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+              onChanged: cubit.queryChanged,
+              onClear: () => cubit.queryChanged(''),
             ),
           ),
           bottom: state.query.isEmpty
               ? null
               : TabBar(
+                  controller: _tabs,
                   tabs: [
                     Tab(text: LocaleKeys.search_shops.tr(args: ['${state.shops.length}'])),
                     Tab(text: LocaleKeys.search_products.tr(args: ['${state.products.length}'])),
@@ -87,7 +80,7 @@ class _SearchViewState extends State<_SearchView> {
         ),
         body: switch (state.status) {
           SearchStatus.idle => EmptyView(
-              icon: Icons.search_rounded,
+              icon: LucideIcons.search,
               title: LocaleKeys.search_start.tr(),
             ),
           SearchStatus.error => ErrorView(
@@ -100,6 +93,7 @@ class _SearchViewState extends State<_SearchView> {
                   const LinearProgressIndicator(minHeight: 2),
                 Expanded(
                   child: TabBarView(
+                    controller: _tabs,
                     children: [
                       _results(
                         context,
@@ -128,7 +122,7 @@ class _SearchViewState extends State<_SearchView> {
       return state.status == SearchStatus.searching
           ? const SizedBox.shrink()
           : EmptyView(
-              icon: Icons.search_off_rounded,
+              icon: LucideIcons.searchX,
               title: LocaleKeys.search_none.tr(args: [state.query]),
             );
     }

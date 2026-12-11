@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -113,14 +114,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         label: category,
                         color: context.colors.onTertiaryContainer,
                         background: context.colors.tertiaryContainer,
-                        icon: Icons.restaurant_menu_rounded,
+                        icon: LucideIcons.chefHat,
                       ),
                     if (inCart > 0)
                       StatusBadge(
                         label: '${LocaleKeys.nav_cart.tr()} · $inCart',
                         color: context.colors.onPrimaryContainer,
                         background: context.colors.primaryContainer,
-                        icon: Icons.shopping_bag_outlined,
+                        icon: LucideIcons.shoppingBag,
                       ),
                   ],
                 ),
@@ -161,7 +162,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: FilledButton.icon(
             onPressed: _add,
-            icon: const Icon(Icons.add_shopping_cart_rounded),
+            icon: const Icon(LucideIcons.shoppingCart),
             label: Text(LocaleKeys.product_add.tr(args: [(product.price * _amount).asPrice])),
           ),
         ),

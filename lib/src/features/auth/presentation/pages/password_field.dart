@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/utils/validators.dart';
@@ -40,7 +41,7 @@ class _PasswordFieldState extends State<PasswordField> {
                 ? LocaleKeys.auth_fields_show_password.tr()
                 : LocaleKeys.auth_fields_hide_password.tr(),
             onPressed: () => setState(() => _hidden = !_hidden),
-            icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+            icon: Icon(_hidden ? LucideIcons.eye : LucideIcons.eyeOff),
           ),
         ),
       );

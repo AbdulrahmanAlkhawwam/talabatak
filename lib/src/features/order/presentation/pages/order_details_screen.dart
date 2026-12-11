@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -126,7 +127,7 @@ class OrderDetailsScreen extends StatelessWidget {
                       icon: state.cancellingId == order.id
                           ? const SizedBox.square(
                               dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.cancel_outlined),
+                          : const Icon(LucideIcons.circleX),
                       label: Text(LocaleKeys.orders_cancel.tr()),
                     ),
                   ),

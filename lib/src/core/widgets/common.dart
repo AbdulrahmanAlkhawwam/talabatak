@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../localization/keys.g.dart';
 import '../theme/app_colors.dart';
@@ -141,7 +142,7 @@ class QuantityStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button(Icons.remove_rounded, value - 1, value > min),
+        button(LucideIcons.minus, value - 1, value > min),
         SizedBox(
           width: compact ? 36 : 48,
           child: Text(
@@ -151,7 +152,7 @@ class QuantityStepper extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
-        button(Icons.add_rounded, value + 1, value < max),
+        button(LucideIcons.plus, value + 1, value < max),
       ],
     );
   }

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/env.dart';
 import '../../../../core/localization/keys.g.dart';
@@ -39,10 +40,10 @@ class LocationPreview extends StatelessWidget {
 
     final Widget content;
     if (loc == null) {
-      content = placeholder(Icons.add_location_alt_outlined, LocaleKeys.profile_no_location.tr());
+      content = placeholder(LucideIcons.mapPinPlus, LocaleKeys.profile_no_location.tr());
     } else if (Env.map.isEmpty) {
       content = placeholder(
-        Icons.location_on_rounded,
+        LucideIcons.mapPin,
         '${loc.latitude.toStringAsFixed(5)}, ${loc.longitude.toStringAsFixed(5)}',
       );
     } else {
@@ -63,13 +64,13 @@ class LocationPreview extends StatelessWidget {
           Image.network(
             url.toString(),
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => placeholder(Icons.location_on_rounded,
+            errorBuilder: (_, __, ___) => placeholder(LucideIcons.mapPin,
                 '${loc.latitude.toStringAsFixed(5)}, ${loc.longitude.toStringAsFixed(5)}'),
           ),
           Center(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 36),
-              child: Icon(Icons.location_on_rounded, size: 40, color: colors.primary),
+              child: Icon(LucideIcons.mapPin, size: 40, color: colors.primary),
             ),
           ),
         ],

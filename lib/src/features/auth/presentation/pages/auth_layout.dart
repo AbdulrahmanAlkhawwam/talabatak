@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
@@ -123,7 +124,7 @@ class DemoHint extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.info_outline_rounded, size: 18, color: context.colors.onTertiaryContainer),
+            Icon(LucideIcons.info, size: 18, color: context.colors.onTertiaryContainer),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

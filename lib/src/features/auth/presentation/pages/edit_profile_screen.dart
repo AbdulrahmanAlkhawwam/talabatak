@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -75,7 +76,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 validator: Validators.name,
                 decoration: InputDecoration(
                   labelText: LocaleKeys.auth_fields_first_name.tr(),
-                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                  prefixIcon: const Icon(LucideIcons.user),
                 ),
               ),
               const SizedBox(height: Insets.md),
@@ -85,7 +86,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 validator: Validators.name,
                 decoration: InputDecoration(
                   labelText: LocaleKeys.auth_fields_last_name.tr(),
-                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                  prefixIcon: const Icon(LucideIcons.user),
                 ),
               ),
               SectionHeaderPadding(LocaleKeys.profile_location.tr()),
@@ -95,7 +96,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: _pickLocation,
-                  icon: const Icon(Icons.map_outlined),
+                  icon: const Icon(LucideIcons.map),
                   label: Text(_location == null
                       ? LocaleKeys.profile_pick_location.tr()
                       : LocaleKeys.profile_change_location.tr()),

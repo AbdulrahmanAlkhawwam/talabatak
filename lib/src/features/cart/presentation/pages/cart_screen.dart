@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -29,7 +30,7 @@ class CartScreen extends StatelessWidget {
             ? const SkeletonList(itemHeight: 88)
             : state.items.isEmpty
                 ? EmptyView(
-                    icon: Icons.shopping_bag_outlined,
+                    icon: LucideIcons.shoppingBag,
                     title: LocaleKeys.cart_empty_title.tr(),
                     body: LocaleKeys.cart_empty_body.tr(),
                     actionLabel: LocaleKeys.cart_browse.tr(),
@@ -87,7 +88,7 @@ class _CartLine extends StatelessWidget {
             Text(LocaleKeys.cart_remove.tr(),
                 style: text.labelLarge?.copyWith(color: context.colors.onErrorContainer)),
             const SizedBox(width: Insets.sm),
-            Icon(Icons.delete_outline_rounded, color: context.colors.onErrorContainer),
+            Icon(LucideIcons.trash2, color: context.colors.onErrorContainer),
           ],
         ),
       ),

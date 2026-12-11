@@ -15,13 +15,15 @@ The backend is a small NestJS API in its own repository,
 |---|---|---|
 | ![Login](docs/screenshots/login.png) | ![Verification code with the demo code](docs/screenshots/verification.png) | ![Home in Arabic](docs/screenshots/home-arabic.png) |
 
+Every screen, with how it works and the design system (colours, type, icons): **[docs/SCREENS.md](docs/SCREENS.md)**.
+
 ## Features
 
 - **Onboarding:** a first-run screen, shown once.
 - **Accounts:** sign up with a phone number and a 6-digit verification code, log in, edit your
   name and delivery location on a map, log out or delete the account.
 - **Shops:** filter by type, see which shops are open, browse each shop's dishes by category.
-- **Search:** shops and dishes at once, as you type.
+- **Search:** shops and dishes at once, as you type; the Home search bar grows into the search screen.
 - **Cart:** stored on the phone, with amounts and a running total; place the order in one tap.
 - **Orders:** filter by status, see the details, cancel a pending order.
 - **Favourites:** heart any dish; the list stays in sync with the server.

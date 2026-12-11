@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../helpers/http_helper.dart';
 import '../service_locator/service_locator.dart';
@@ -31,7 +32,7 @@ class AppImage extends StatelessWidget {
       height: height,
       color: context.colors.surfaceContainerHigh,
       alignment: Alignment.center,
-      child: Icon(Icons.restaurant_rounded, color: context.colors.outline),
+      child: Icon(LucideIcons.utensils, color: context.colors.outline),
     );
     final image = path.isEmpty
         ? fallback

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -68,16 +69,16 @@ class AppDrawer extends StatelessWidget {
               ),
               const Divider(color: Colors.white24, indent: Insets.xl, endIndent: Insets.xl),
               const SizedBox(height: Insets.sm),
-              item(Icons.person_outline_rounded, LocaleKeys.drawer_profile.tr(),
+              item(LucideIcons.user, LocaleKeys.drawer_profile.tr(),
                   () => open(const ProfileScreen())),
-              item(Icons.favorite_border_rounded, LocaleKeys.drawer_favorites.tr(),
+              item(LucideIcons.heart, LocaleKeys.drawer_favorites.tr(),
                   () => open(const FavoritesScreen())),
-              item(Icons.settings_outlined, LocaleKeys.drawer_settings.tr(),
+              item(LucideIcons.settings, LocaleKeys.drawer_settings.tr(),
                   () => open(const SettingsScreen())),
               const Spacer(),
               Padding(
                 padding: const EdgeInsets.only(bottom: Insets.lg),
-                child: item(Icons.logout_rounded, LocaleKeys.drawer_sign_out.tr(), () {
+                child: item(LucideIcons.logOut, LocaleKeys.drawer_sign_out.tr(), () {
                   Navigator.pop(context);
                   context.read<AuthBloc>().add(LogoutRequested());
                 }),

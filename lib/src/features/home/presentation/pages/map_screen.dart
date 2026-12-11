@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -64,7 +65,7 @@ class _MapScreenState extends State<MapScreen> {
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 44),
-                child: Icon(Icons.location_on_rounded, size: 48, color: context.colors.primary),
+                child: Icon(LucideIcons.mapPin, size: 48, color: context.colors.primary),
               ),
             ),
           ),
@@ -80,7 +81,7 @@ class _MapScreenState extends State<MapScreen> {
                 padding: const EdgeInsets.all(Insets.md),
                 child: Row(
                   children: [
-                    Icon(Icons.pan_tool_alt_outlined, color: context.colors.primary),
+                    Icon(LucideIcons.pointer, color: context.colors.primary),
                     const SizedBox(width: Insets.sm),
                     Expanded(
                         child: Text(LocaleKeys.map_hint.tr(), style: context.textTheme.bodyMedium)),
@@ -103,9 +104,9 @@ class _MapScreenState extends State<MapScreen> {
             bottom: Insets.lg,
             child: Column(
               children: [
-                zoom(Icons.add_rounded, _controller.zoomIn),
+                zoom(LucideIcons.plus, _controller.zoomIn),
                 const SizedBox(height: Insets.sm),
-                zoom(Icons.remove_rounded, _controller.zoomOut),
+                zoom(LucideIcons.minus, _controller.zoomOut),
               ],
             ),
           ),
@@ -116,7 +117,7 @@ class _MapScreenState extends State<MapScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: FilledButton.icon(
             onPressed: _confirm,
-            icon: const Icon(Icons.check_rounded),
+            icon: const Icon(LucideIcons.check),
             label: Text(LocaleKeys.map_use.tr()),
           ),
         ),

@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons_600.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/utils/app_context.dart';
@@ -104,30 +106,30 @@ class _MainScreenState extends State<MainScreen> {
             onDestinationSelected: (i) => select(MainTab.values[i]),
             destinations: [
               NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
+                icon: const Icon(LucideIcons.house),
+                selectedIcon: const Icon(LucideIcons600.house),
                 label: LocaleKeys.nav_home.tr(),
               ),
               NavigationDestination(
-                icon: const Icon(Icons.storefront_outlined),
-                selectedIcon: const Icon(Icons.storefront_rounded),
+                icon: const Icon(LucideIcons.store),
+                selectedIcon: const Icon(LucideIcons600.store),
                 label: LocaleKeys.nav_shops.tr(),
               ),
               NavigationDestination(
-                icon: const Icon(Icons.receipt_long_outlined),
-                selectedIcon: const Icon(Icons.receipt_long_rounded),
+                icon: const Icon(LucideIcons.receiptText),
+                selectedIcon: const Icon(LucideIcons600.receiptText),
                 label: LocaleKeys.nav_orders.tr(),
               ),
               NavigationDestination(
                 icon: Badge(
                   isLabelVisible: cartCount > 0,
                   label: Text('$cartCount'),
-                  child: const Icon(Icons.shopping_bag_outlined),
+                  child: const Icon(LucideIcons.shoppingBag),
                 ),
                 selectedIcon: Badge(
                   isLabelVisible: cartCount > 0,
                   label: Text('$cartCount'),
-                  child: const Icon(Icons.shopping_bag_rounded),
+                  child: const Icon(LucideIcons600.shoppingBag),
                 ),
                 label: LocaleKeys.nav_cart.tr(),
               ),

@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/env.dart';
 import '../../../../core/localization/keys.g.dart';
@@ -48,7 +49,7 @@ class _OtpScreenState extends State<OtpScreen> {
         duration: const Duration(seconds: 12),
         content: Row(
           children: [
-            Icon(Icons.sms_outlined, color: context.colors.onInverseSurface),
+            Icon(LucideIcons.messageSquareText, color: context.colors.onInverseSurface),
             const SizedBox(width: Insets.md),
             Expanded(
               child: Text(
@@ -151,7 +152,7 @@ class _OtpScreenState extends State<OtpScreen> {
               onPressed: auth.submitting
                   ? null
                   : () => context.read<AuthBloc>().add(CodeResendRequested()),
-              icon: const Icon(Icons.refresh_rounded, size: 18),
+              icon: const Icon(LucideIcons.refreshCw, size: 18),
               label: Text(LocaleKeys.auth_otp_resend.tr()),
             ),
           ),

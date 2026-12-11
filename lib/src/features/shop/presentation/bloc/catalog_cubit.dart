@@ -16,13 +16,21 @@ class CatalogState {
 
   /// Dish categories, such as Desserts, used on a shop's menu.
   final List<Category> dishCategories;
+
+  /// The shops of the picked type (the Shops tab).
   final List<Shop> shops;
+
+  /// Every shop, whatever type is picked (the Home tab).
+  final List<Shop> allShops;
 
   /// null means all shops.
   final int? typeId;
 
   /// True while the list reloads after picking another type.
   final bool filtering;
+
+  /// True when loading the picked type's shops failed; [message] says why.
+  final bool filterFailed;
   final Message? message;
 
   const CatalogState({
@@ -30,8 +38,10 @@ class CatalogState {
     this.types = const [],
     this.dishCategories = const [],
     this.shops = const [],
+    this.allShops = const [],
     this.typeId,
     this.filtering = false,
+    this.filterFailed = false,
     this.message,
   });
 
@@ -56,16 +66,20 @@ class CatalogCubit extends Cubit<CatalogState> {
   }) : super(const CatalogState());
 
   Future<void> load() async {
-    emit(CatalogState(typeId: state.typeId));
-    // Start all three requests at once.
+    final typeId = state.typeId;
+    emit(CatalogState(typeId: typeId));
+    // Start the requests at once.
     final typesFuture = shopRepository.getTypes();
     final categoriesFuture = productRepository.getCategories();
-    final shopsFuture = getShopsUC(param: state.typeId);
+    final allFuture = getShopsUC(param: null);
+    final typedFuture = typeId == null ? allFuture : getShopsUC(param: typeId);
     final types = await typesFuture;
     final categories = await categoriesFuture;
-    final shops = await shopsFuture;
+    final all = await allFuture;
+    final shops = await typedFuture;
+    if (state.typeId != typeId) return; // a type was picked meanwhile; it loads its own list
 
-    final failure = [types, categories, shops].where((r) => r.isLeft()).firstOrNull;
+    final failure = [types, categories, all, shops].where((r) => r.isLeft()).firstOrNull;
     if (failure != null) {
       return emit(CatalogState(
         status: LoadStatus.error,
@@ -78,17 +92,34 @@ class CatalogCubit extends Cubit<CatalogState> {
       types: types.getOrElse(() => const []),
       dishCategories: categories.getOrElse(() => const []),
       shops: shops.getOrElse(() => const []),
-      typeId: state.typeId,
+      allShops: all.getOrElse(() => const []),
+      typeId: typeId,
     ));
   }
 
   Future<void> selectType(int? typeId) async {
-    if (typeId == state.typeId && state.status == LoadStatus.ready) return;
+    if (typeId == state.typeId && state.status == LoadStatus.ready && !state.filterFailed) return;
+    // "All" needs no request once every shop is loaded.
+    if (typeId == null && state.status == LoadStatus.ready && state.allShops.isNotEmpty) {
+      return emit(_copy(typeId: null, setType: true, shops: state.allShops));
+    }
+    return _fetch(typeId);
+  }
+
+  /// Tries the picked type again after a failure.
+  Future<void> retryFilter() => state.status == LoadStatus.ready ? _fetch(state.typeId) : load();
+
+  Future<void> _fetch(int? typeId) async {
     emit(_copy(typeId: typeId, setType: true, filtering: true));
     final result = await getShopsUC(param: typeId);
     if (state.typeId != typeId) return; // the user picked another type meanwhile
     result.fold(
-      (failure) => emit(_copy(message: Message.fromFailure(failure))),
+      // Don't leave the previous type's shops under the new chip.
+      (failure) => emit(_copy(
+        shops: const [],
+        filterFailed: true,
+        message: Message.fromFailure(failure),
+      )),
       (shops) => emit(_copy(shops: shops, status: LoadStatus.ready)),
     );
   }
@@ -98,6 +129,7 @@ class CatalogCubit extends Cubit<CatalogState> {
     int? typeId,
     bool setType = false,
     bool filtering = false,
+    bool filterFailed = false,
     LoadStatus? status,
     Message? message,
   }) =>
@@ -106,8 +138,10 @@ class CatalogCubit extends Cubit<CatalogState> {
         types: state.types,
         dishCategories: state.dishCategories,
         shops: shops ?? state.shops,
+        allShops: state.allShops,
         typeId: setType ? typeId : state.typeId,
         filtering: filtering,
+        filterFailed: filterFailed,
         message: message,
       );
 }

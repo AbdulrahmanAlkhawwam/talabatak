@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -44,7 +45,7 @@ class ProfileScreen extends StatelessWidget {
               IconButton(
                 tooltip: LocaleKeys.profile_edit.tr(),
                 onPressed: () => context.push(EditProfileScreen(user: user)),
-                icon: const Icon(Icons.edit_outlined),
+                icon: const Icon(LucideIcons.pencil),
               ),
           ],
         ),
@@ -64,12 +65,12 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: const Icon(Icons.person_outline_rounded),
+                        leading: const Icon(LucideIcons.user),
                         title: Text(user.fullName),
                       ),
                       const Divider(indent: 56),
                       ListTile(
-                        leading: const Icon(Icons.phone_outlined),
+                        leading: const Icon(LucideIcons.phone),
                         title: Text(user.displayPhone,
                             textDirection: ui.TextDirection.ltr, textAlign: TextAlign.start),
                       ),
@@ -84,14 +85,14 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: Insets.xxl),
                 FilledButton.icon(
                   onPressed: () => context.read<AuthBloc>().add(LogoutRequested()),
-                  icon: const Icon(Icons.logout_rounded),
+                  icon: const Icon(LucideIcons.logOut),
                   label: Text(LocaleKeys.profile_logout.tr()),
                 ),
                 const SizedBox(height: Insets.sm),
                 TextButton.icon(
                   style: TextButton.styleFrom(foregroundColor: context.colors.error),
                   onPressed: state.saving ? null : () => _delete(context),
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(LucideIcons.trash2),
                   label: Text(LocaleKeys.profile_delete.tr()),
                 ),
               ],

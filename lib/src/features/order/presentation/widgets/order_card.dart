@@ -57,7 +57,7 @@ class OrderCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        LocaleKeys.orders_items.tr(args: ['${order.itemCount}']),
+                        LocaleKeys.orders_items.plural(order.itemCount),
                         style: text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
                       ),
                       Text(

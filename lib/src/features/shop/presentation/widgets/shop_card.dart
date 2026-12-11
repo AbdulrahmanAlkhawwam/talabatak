@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -60,7 +61,7 @@ class ShopCard extends StatelessWidget {
                     ),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 16, color: Colors.white70),
+                        const Icon(LucideIcons.mapPin, size: 16, color: Colors.white70),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -92,7 +93,7 @@ class ShopStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StatusBadge(
         label: isOpen ? LocaleKeys.shops_open.tr() : LocaleKeys.shops_closed.tr(),
-        icon: isOpen ? Icons.circle : Icons.schedule_rounded,
+        icon: isOpen ? Icons.circle : LucideIcons.clock,
         // On the dark page background the dark green text would disappear.
         color: isOpen
             ? (!onImage && context.isDark ? AppColors.green : const Color(0xFF0B6B47))

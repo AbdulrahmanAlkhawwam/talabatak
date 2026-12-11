@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/service_locator/service_locator.dart';
@@ -97,8 +98,7 @@ class _ShopDetailsView extends StatelessWidget {
                 const SizedBox(height: Insets.xs),
                 Row(
                   children: [
-                    Icon(Icons.location_on_outlined,
-                        size: 18, color: context.colors.onSurfaceVariant),
+                    Icon(LucideIcons.mapPin, size: 18, color: context.colors.onSurfaceVariant),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
@@ -122,7 +122,7 @@ class _ShopDetailsView extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.schedule_rounded, color: context.colors.onErrorContainer),
+                        Icon(LucideIcons.clock, color: context.colors.onErrorContainer),
                         const SizedBox(width: Insets.sm),
                         Expanded(
                           child: Text(
@@ -184,7 +184,7 @@ class _ShopDetailsView extends StatelessWidget {
                   SliverFillRemaining(
                     hasScrollBody: false,
                     child: EmptyView(
-                      icon: Icons.no_meals_outlined,
+                      icon: LucideIcons.utensilsCrossed,
                       title: LocaleKeys.shops_no_products.tr(),
                     ),
                   ),

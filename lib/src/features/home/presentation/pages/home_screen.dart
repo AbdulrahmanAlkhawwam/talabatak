@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/app_context.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/load_status.dart';
+import '../../../../core/widgets/app_search_bar.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -56,10 +58,8 @@ class HomeScreen extends StatelessWidget {
                     IconButton(
                       tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
                       onPressed: () => Scaffold.of(context).openDrawer(),
-                      icon: const Icon(Icons.menu_rounded),
+                      icon: const Icon(LucideIcons.menu),
                     ),
-                    const Spacer(),
-                    const AppLogo(size: 30),
                   ],
                 ),
               ),
@@ -122,26 +122,9 @@ class _SearchPill extends StatelessWidget {
   const _SearchPill();
 
   @override
-  Widget build(BuildContext context) => Material(
-        color: context.colors.surfaceContainerLow,
-        shape: const StadiumBorder(),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: () => context.push(const SearchScreen()),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-            child: Row(
-              children: [
-                Icon(Icons.search_rounded, color: context.colors.onSurfaceVariant),
-                const SizedBox(width: Insets.md),
-                Text(
-                  LocaleKeys.home_search.tr(),
-                  style: context.textTheme.bodyLarge?.copyWith(color: context.colors.outline),
-                ),
-              ],
-            ),
-          ),
-        ),
+  Widget build(BuildContext context) => AppSearchBar.button(
+        hint: LocaleKeys.home_search.tr(),
+        onTap: () => Navigator.of(context).push(SearchRoute(const SearchScreen())),
       );
 }
 
@@ -207,7 +190,7 @@ class _ShopsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loading = catalog.status == LoadStatus.loading;
-    final shops = catalog.shops;
+    final shops = catalog.allShops;
     return SizedBox(
       height: 170,
       child: ListView.separated(

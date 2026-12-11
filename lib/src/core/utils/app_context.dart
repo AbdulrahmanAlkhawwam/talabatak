@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'message.dart';
 
@@ -26,7 +27,7 @@ extension AppThemeContext on BuildContext {
 extension AppSnackBar on BuildContext {
   void showSuccess(String text, {SnackBarAction? action}) => _show(
         text,
-        icon: Icons.check_circle_rounded,
+        icon: LucideIcons.circleCheck,
         background: colors.inverseSurface,
         foreground: colors.onInverseSurface,
         iconColor: colors.secondary,
@@ -35,7 +36,7 @@ extension AppSnackBar on BuildContext {
 
   void showError(Message message) => _show(
         message.text,
-        icon: Icons.error_rounded,
+        icon: LucideIcons.circleAlert,
         background: colors.errorContainer,
         foreground: colors.onErrorContainer,
         iconColor: colors.onErrorContainer,
@@ -56,6 +57,9 @@ extension AppSnackBar on BuildContext {
         backgroundColor: background,
         duration: const Duration(seconds: 3),
         action: action,
+        // Flutter keeps snackbars that have an action until they are closed;
+        // these are short notices, so let them go after [duration].
+        persist: false,
         content: Row(
           children: [
             Icon(icon, color: iconColor),

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -41,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
           section(
-            Icons.translate_rounded,
+            LucideIcons.languages,
             LocaleKeys.settings_language.tr(),
             SegmentedButton<String>(
               showSelectedIcon: false,
@@ -55,24 +56,24 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: Insets.md),
           section(
-            Icons.palette_outlined,
+            LucideIcons.palette,
             LocaleKeys.settings_theme.tr(),
             SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
               segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
-                  icon: const Icon(Icons.brightness_auto_outlined),
+                  icon: const Icon(LucideIcons.sunMoon),
                   label: Text(LocaleKeys.settings_system.tr()),
                 ),
                 ButtonSegment(
                   value: ThemeMode.light,
-                  icon: const Icon(Icons.light_mode_outlined),
+                  icon: const Icon(LucideIcons.sun),
                   label: Text(LocaleKeys.settings_light.tr()),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
-                  icon: const Icon(Icons.dark_mode_outlined),
+                  icon: const Icon(LucideIcons.moon),
                   label: Text(LocaleKeys.settings_dark.tr()),
                 ),
               ],

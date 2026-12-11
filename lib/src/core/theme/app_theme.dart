@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_colors.dart';
 
@@ -36,11 +37,15 @@ abstract final class AppTheme {
     // ThemeData only adds font sizes later, so start from the Material 3
     // sizes; the styles below (app bar, buttons…) need them now.
     final sized = Typography.englishLike2021.merge(base.textTheme);
-    // Poppins has no Arabic letters, so Arabic text uses Cairo.
-    final text = (locale.languageCode == 'ar'
-            ? GoogleFonts.cairoTextTheme(sized)
-            : GoogleFonts.poppinsTextTheme(sized))
-        .apply(bodyColor: colors.onSurface, displayColor: colors.onSurface);
+    // Poppins has no Arabic letters, so Arabic text uses Cairo, with no letter
+    // spacing: Arabic letters join, and spacing them made chips cut off their labels.
+    final arabic = locale.languageCode == 'ar';
+    final text =
+        (arabic ? GoogleFonts.cairoTextTheme(sized) : GoogleFonts.poppinsTextTheme(sized)).apply(
+      bodyColor: colors.onSurface,
+      displayColor: colors.onSurface,
+      letterSpacingFactor: arabic ? 0 : 1,
+    );
 
     final fieldBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(Radii.md),
@@ -49,6 +54,17 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: text,
+      // The icons Flutter draws itself (back, close, menu) match the Lucide set.
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) => Icon(
+          Directionality.of(context) == TextDirection.rtl
+              ? LucideIcons.arrowRight
+              : LucideIcons.arrowLeft,
+        ),
+        closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
+        drawerButtonIconBuilder: (_) => const Icon(LucideIcons.menu),
+        endDrawerButtonIconBuilder: (_) => const Icon(LucideIcons.menu),
+      ),
       scaffoldBackgroundColor: colors.surface,
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -26,7 +27,7 @@ class ShopsScreen extends StatelessWidget {
           IconButton(
             tooltip: LocaleKeys.search_hint.tr(),
             onPressed: () => context.push(const SearchScreen()),
-            icon: const Icon(Icons.search_rounded),
+            icon: const Icon(LucideIcons.search),
           ),
         ],
         bottom: PreferredSize(
@@ -67,8 +68,10 @@ class ShopsScreen extends StatelessWidget {
             child: switch (catalog.status) {
               LoadStatus.loading => const SkeletonList(itemHeight: 170),
               LoadStatus.error => ErrorView(message: catalog.message, onRetry: cubit.load),
+              _ when catalog.filterFailed && !catalog.filtering =>
+                ErrorView(message: catalog.message, onRetry: cubit.retryFilter),
               LoadStatus.ready when catalog.shops.isEmpty && !catalog.filtering => EmptyView(
-                  icon: Icons.storefront_outlined,
+                  icon: LucideIcons.store,
                   title: LocaleKeys.shops_empty.tr(),
                 ),
               LoadStatus.ready => RefreshIndicator(

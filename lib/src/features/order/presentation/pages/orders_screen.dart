@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -64,7 +65,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         LoadStatus.error =>
           ErrorView(message: state.message, onRetry: () => bloc.add(OrdersRequested())),
         LoadStatus.ready when state.orders.isEmpty => EmptyView(
-            icon: Icons.receipt_long_outlined,
+            icon: LucideIcons.receiptText,
             title: LocaleKeys.orders_empty_title.tr(),
             body: LocaleKeys.orders_empty_body.tr(),
             actionLabel: LocaleKeys.cart_browse.tr(),
@@ -76,8 +77,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 ? ListView(children: [
                     const SizedBox(height: 80),
                     EmptyView(
-                        icon: Icons.filter_list_off_rounded,
-                        title: LocaleKeys.orders_empty_filter.tr()),
+                        icon: LucideIcons.funnelX, title: LocaleKeys.orders_empty_filter.tr()),
                   ])
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
