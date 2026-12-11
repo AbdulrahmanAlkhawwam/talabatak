@@ -1,5 +1,7 @@
 # Talabatak
 
+![Talabatak: order food in Arabic or English](docs/github-card.png)
+
 A food delivery app built with Flutter. Its name, Talabatak (طلباتك), means "your orders". Browse shops by type, open a shop's menu, add dishes to
 the cart, place and track orders, and keep a list of favourites. The app is fully bilingual
 (Arabic and English, with right-to-left layout) and has light and dark themes.
