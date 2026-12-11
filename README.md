@@ -17,6 +17,8 @@ The backend is a small NestJS API in its own repository,
 
 Every screen, with how it works and the design system (colours, type, icons): **[docs/SCREENS.md](docs/SCREENS.md)**.
 
+The full third-year project report (objectives, requirements, architecture, API, testing, deployment): **[docs/PROJECT.md](docs/PROJECT.md)**.
+
 ## Features
 
 - **Onboarding:** a first-run screen, shown once.
