@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <drawable name="splash_background">#FFFFFF</drawable>
+    <drawable name="splash_background">#EF2E29</drawable>
+    <drawable name="icon_background">#F2F0EF</drawable>
 </resources>

@@ -4,25 +4,21 @@ import '../models/order_model.dart';
 abstract class OrderRemoteDataSource {
   Future<List<OrderModel>> getOrders();
 
-  Future<void> cancelledOrder(int id);
+  Future<void> cancelOrder(int id);
 }
 
-class OrderRemoteDataSourceImpl extends OrderRemoteDataSource {
+class OrderRemoteDataSourceImpl implements OrderRemoteDataSource {
   final HttpHelper http;
 
   OrderRemoteDataSourceImpl({required this.http});
 
   @override
   Future<List<OrderModel>> getOrders() async {
-    final response = await http.handleApiCall(
-      () async => await http.get("/order"),
-    ) as List<dynamic>;
-    return response.map((e) => OrderModel.fromJson(e)).toList();
+    final response = await http.get('/order') as List;
+    return response.map((e) => OrderModel.fromJson(e)).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
   @override
-  Future<void> cancelledOrder(int id)async{
-    final response = await http.handleApiCall(() async=>await http.delete("/order/cancelled/$id"));
-return;
-  }
+  Future<void> cancelOrder(int id) => http.delete('/order/cancelled/$id');
 }

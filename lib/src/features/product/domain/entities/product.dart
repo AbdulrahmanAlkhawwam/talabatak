@@ -6,9 +6,11 @@ class Product {
   final String? description;
   final String image;
   final double price;
+
+  /// In the cart or an order: how many were ordered.
   final int quantity;
 
-  Product({
+  const Product({
     required this.id,
     required this.storeId,
     required this.categoryId,
@@ -19,16 +21,11 @@ class Product {
     required this.quantity,
   });
 
+  double get total => price * quantity;
+
   @override
-  String toString() {
-    return "product{"
-        " id : $id ,"
-        " storeId : $storeId ,"
-        " categoryId : $categoryId ,"
-        " name : $name ,"
-        " description : $description ,"
-        " image : $image ,"
-        " price : $price ,"
-        " quantity : $quantity }";
-  }
+  bool operator ==(Object other) => other is Product && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }

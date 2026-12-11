@@ -1,6 +1,7 @@
 // This is a generated file; do not edit or check into version control.
-FLUTTER_ROOT=C:\Users\user\AppData\Local\flutter
-FLUTTER_APPLICATION_PATH=C:\Users\user\StudioProjects\proglang-2-porject
+FLUTTER_ROOT=/home/user/snap/flutter/common/flutter
+FLUTTER_APPLICATION_PATH=/home/user/Personal/Repos/talabatak
+FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=/home/user/Personal/Repos/talabatak/macos/Flutter/ephemeral/Packages/.packages/FlutterFramework
 COCOAPODS_PARALLEL_CODE_SIGN=true
 FLUTTER_BUILD_DIR=build
 FLUTTER_BUILD_NAME=1.0.0

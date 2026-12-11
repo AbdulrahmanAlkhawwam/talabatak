@@ -1,118 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../utils/message.dart';
-import '../constants/styles.dart';
+import 'message.dart';
 
 extension AppNavigation on BuildContext {
-  Future push(route) => Navigator.push(
-        this,
-        MaterialPageRoute(builder: (context) => route),
+  Future<T?> push<T>(Widget page) =>
+      Navigator.of(this).push<T>(MaterialPageRoute(builder: (_) => page));
+
+  /// Opens [page] and removes every screen behind it.
+  Future<T?> pushAndClear<T>(Widget page) => Navigator.of(this).pushAndRemoveUntil<T>(
+        MaterialPageRoute(builder: (_) => page),
+        (_) => false,
       );
 
-  Future pushReplacement(route) => Navigator.pushAndRemoveUntil(
-        this,
-        MaterialPageRoute(builder: (context) => route),
-        (route) => false,
-      );
-
-  void pop([value]) => Navigator.pop(this, value);
+  void pop<T>([T? value]) => Navigator.of(this).pop<T>(value);
 }
 
-extension AppTheme on BuildContext {
+extension AppThemeContext on BuildContext {
   ColorScheme get colors => Theme.of(this).colorScheme;
 
-  bool get isDark => Theme.of(this).brightness == Brightness.dark;
-
   TextTheme get textTheme => Theme.of(this).textTheme;
+
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
 }
 
-extension AppResponsive on BuildContext {
-  double get height => MediaQuery.sizeOf(this).height;
+extension AppSnackBar on BuildContext {
+  void showSuccess(String text, {SnackBarAction? action}) => _show(
+        text,
+        icon: LucideIcons.circleCheck,
+        background: colors.inverseSurface,
+        foreground: colors.onInverseSurface,
+        iconColor: colors.secondary,
+        action: action,
+      );
 
-  double get width => MediaQuery.sizeOf(this).width;
+  void showError(Message message) => _show(
+        message.text,
+        icon: LucideIcons.circleAlert,
+        background: colors.errorContainer,
+        foreground: colors.onErrorContainer,
+        iconColor: colors.onErrorContainer,
+      );
 
-  double get bottomPadding => MediaQuery.paddingOf(this).bottom;
-
-  double get bottomInsets => MediaQuery.viewInsetsOf(this).bottom;
-}
-
-extension AppDirectionality on BuildContext {
-  TextDirection get textDirection => Directionality.of(this);
-
-  bool get isRTL => textDirection == TextDirection.rtl;
-
-  bool get isLTR => textDirection == TextDirection.ltr;
-}
-
-extension AppSnackbar on BuildContext {
-  void showSuccessSnackBar({String? massage}) {
-    ScaffoldMessenger.of(this).clearSnackBars();
-    ScaffoldMessenger.of(this).showSnackBar(
+  void _show(
+    String text, {
+    required IconData icon,
+    required Color background,
+    required Color foreground,
+    required Color iconColor,
+    SnackBarAction? action,
+  }) {
+    final messenger = ScaffoldMessenger.of(this);
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
       SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: colors.primaryContainer,
-        shape: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(appBor),
-          borderSide: BorderSide(color: Colors.transparent, width: inputBor),
-        ),
-        duration: const Duration(milliseconds: 1500),
+        backgroundColor: background,
+        duration: const Duration(seconds: 3),
+        action: action,
+        // Flutter keeps snackbars that have an action until they are closed;
+        // these are short notices, so let them go after [duration].
+        persist: false,
         content: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.check_circle_outline,
-              weight: 32,
-              color: colors.onPrimaryContainer,
-            ),
-            const SizedBox(width: 8),
+            Icon(icon, color: iconColor),
+            const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                textAlign: TextAlign.start,
-                massage ?? "Success",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.onPrimaryContainer,
-                ),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
-  void showErrorSnackBar({Message? massage}) {
-    ScaffoldMessenger.of(this).clearSnackBars();
-    ScaffoldMessenger.of(this).showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: colors.errorContainer,
-        shape: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(appBor),
-          borderSide: BorderSide(color: Colors.transparent, width: inputBor),
-        ),
-        duration: const Duration(milliseconds: 1500),
-        content: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              weight: 32,
-              color: colors.onErrorContainer,
+              child: Text(text, style: textTheme.bodyMedium?.copyWith(color: foreground)),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                textAlign: TextAlign.start,
-                massage?.value.toString() ?? "Error",
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: colors.onErrorContainer,
-                ),
-              ),
-            )
           ],
         ),
       ),

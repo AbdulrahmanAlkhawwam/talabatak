@@ -1,46 +1,28 @@
-abstract class AppException implements Exception {
+/// Exceptions thrown by data sources. Repositories turn them into failures.
+sealed class AppException implements Exception {
   final String message;
 
   const AppException(this.message);
 
   @override
-  String toString() => "$runtimeType($message)";
+  String toString() => '$runtimeType($message)';
 }
 
-class DeleteException extends AppException {
-  DeleteException(super.message);
-
-  @override
-  String toString() => message;
-}
-
-class CacheException implements Exception {
-  final String message;
-
-  const CacheException(this.message);
-
-  @override
-  String toString() {
-    return "$runtimeType($message)";
-  }
+class NetworkException extends AppException {
+  const NetworkException(super.message);
 }
 
 class ServerException extends AppException {
   final int? statusCode;
-  final body;
+  final String? serverMessage;
 
-  ServerException(super.message, {this.statusCode, this.body});
-
-  @override
-  String toString() => "$runtimeType[$statusCode]($message)";
+  const ServerException(super.message, {this.statusCode, this.serverMessage});
 }
 
 class AuthorizationException extends AppException {
-  final bool retry;
-
-  AuthorizationException(super.message, this.retry);
+  const AuthorizationException(super.message);
 }
 
 class ParsingException extends AppException {
-  ParsingException(super.message);
+  const ParsingException(super.message);
 }

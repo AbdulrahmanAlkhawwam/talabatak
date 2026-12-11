@@ -1,118 +1,137 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:program_language_project/src/core/utils/app_image.dart';
-import 'package:program_language_project/src/features/product/presentation/pages/product_details_screen.dart';
-import 'package:program_language_project/src/features/shop/presentation/pages/shop_details_screen.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/components/search_input.dart';
 import '../../../../core/localization/keys.g.dart';
 import '../../../../core/service_locator/service_locator.dart';
-import '../../../../core/utils/app_context.dart';
-import '../manger/cubit/main/main_cubit.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_search_bar.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../product/presentation/widgets/product_tile.dart';
+import '../../../shop/presentation/widgets/shop_card.dart';
+import '../bloc/search_cubit.dart';
 
 class SearchScreen extends StatelessWidget {
-  SearchScreen({super.key});
+  const SearchScreen({super.key});
 
-  final controller = TextEditingController();
+  @override
+  Widget build(BuildContext context) => BlocProvider(
+        create: (_) => sl<SearchCubit>(),
+        child: const _SearchView(),
+      );
+}
+
+class _SearchView extends StatefulWidget {
+  const _SearchView();
+
+  @override
+  State<_SearchView> createState() => _SearchViewState();
+}
+
+class _SearchViewState extends State<_SearchView> with SingleTickerProviderStateMixin {
+  final _field = TextEditingController();
+  late final _tabs = TabController(length: 2, vsync: this);
+
+  /// When the open tab has nothing but the other one has results, show those.
+  void _showTabWithResults(SearchState state) {
+    if (state.status != SearchStatus.done) return;
+    final counts = [state.shops.length, state.products.length];
+    final current = _tabs.index;
+    if (counts[current] == 0 && counts[1 - current] > 0) _tabs.animateTo(1 - current);
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    _tabs.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl.get<MainCubit>(),
-      child: BlocBuilder<MainCubit, MainState>(
-        builder: (context, state) {
-          return DefaultTabController(
-            length: 2,
-            child: Scaffold(
-              appBar: AppBar(
-                leadingWidth: double.infinity,
-                leading: TabBar(tabs: [
-                  Tab(text: LocaleKeys.home_searchTabs_shop.tr()),
-                  Tab(text: LocaleKeys.home_searchTabs_product.tr()),
-                ]),
-              ),
-              body: SafeArea(
-                child: Column(
-                  children: [
-                    SearchInput(
-                      controller: controller,
-                      hint: LocaleKeys.home_search.tr(),
-                      onChanged: (value) {
-                        context.read<MainCubit>().searchStore(value);
-                        context.read<MainCubit>().searchProduct(value);
-                      },
-                    ),
-                    Expanded(
-                      child: TabBarView(
-                        children: List.generate(
-                          2,
-                          (i) => Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
-                            child: ListView.separated(
-                              itemBuilder: (context, index) => ListTile(
-                                onTap: () {
-                                  context.push(i == 0
-                                      ? ShopDetailsScreen(
-                                          id: state.searchStoreResult[index].id)
-                                      : ProductDetailsScreen(
-                                          product: state
-                                              .searchProductResult[index]));
-                                },
-                                leading: ClipRRect(
-                                  borderRadius: BorderRadius.circular(30),
-                                  child: AppImage(
-                                    context.read<MainCubit>().image(
-                                          i == 0
-                                              ? state.searchStoreResult[index]
-                                                  .imagePath
-                                              : state.searchProductResult[index]
-                                                      .image ??
-                                                  '',
-                                        ),
-                                    height: 48,
-                                    width: 48,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                                title: Text(
-                                  i == 0
-                                      ? state.searchStoreResult[index].name
-                                      : state.searchProductResult[index].name,
-                                  style: context.textTheme.titleSmall,
-                                ),
-                                subtitle: Text(
-                                  i == 0
-                                      ? state.searchStoreResult[index].address
-                                      : state.searchProductResult[index]
-                                              .description ??
-                                          '',
-                                  style: context.textTheme.bodySmall,
-                                ),
-                              ),
-                              separatorBuilder: (context, index) => Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                child: Divider(
-                                  color: context.colors.outline,
-                                ),
-                              ),
-                              itemCount: i == 0
-                                  ? state.searchStoreResult.length
-                                  : state.searchProductResult.length,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+    final state = context.watch<SearchCubit>().state;
+    final cubit = context.read<SearchCubit>();
+    return BlocListener<SearchCubit, SearchState>(
+      listener: (_, state) => _showTabWithResults(state),
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: AppSearchBar.height + 16,
+          titleSpacing: 0,
+          title: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 20),
+            child: AppSearchBar.field(
+              hint: LocaleKeys.home_search.tr(),
+              controller: _field,
+              autofocus: true,
+              onChanged: cubit.queryChanged,
+              onClear: () => cubit.queryChanged(''),
+            ),
+          ),
+          bottom: state.query.isEmpty
+              ? null
+              : TabBar(
+                  controller: _tabs,
+                  tabs: [
+                    Tab(text: LocaleKeys.search_shops.tr(args: ['${state.shops.length}'])),
+                    Tab(text: LocaleKeys.search_products.tr(args: ['${state.products.length}'])),
                   ],
                 ),
-              ),
+        ),
+        body: switch (state.status) {
+          SearchStatus.idle => EmptyView(
+              icon: LucideIcons.search,
+              title: LocaleKeys.search_start.tr(),
             ),
-          );
+          SearchStatus.error => ErrorView(
+              message: state.message,
+              onRetry: context.read<SearchCubit>().retry,
+            ),
+          _ => Column(
+              children: [
+                if (state.status == SearchStatus.searching)
+                  const LinearProgressIndicator(minHeight: 2),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabs,
+                    children: [
+                      _results(
+                        context,
+                        state,
+                        state.shops.length,
+                        (i) => ShopCard(state.shops[i], height: 150),
+                      ),
+                      _results(
+                        context,
+                        state,
+                        state.products.length,
+                        (i) => ProductTile(state.products[i]),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         },
       ),
+    );
+  }
+
+  Widget _results(BuildContext context, SearchState state, int count, Widget Function(int) item) {
+    if (count == 0) {
+      return state.status == SearchStatus.searching
+          ? const SizedBox.shrink()
+          : EmptyView(
+              icon: LucideIcons.searchX,
+              title: LocaleKeys.search_none.tr(args: [state.query]),
+            );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.all(20),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      itemCount: count,
+      separatorBuilder: (_, __) => const SizedBox(height: Insets.md),
+      itemBuilder: (_, i) => item(i),
     );
   }
 }

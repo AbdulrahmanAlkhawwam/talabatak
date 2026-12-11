@@ -1,188 +1,144 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as dev;
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:http/http.dart';
 
 import '../constants/strings.dart';
 import '../errors/exceptions.dart';
-import './storage_helper.dart';
+import 'storage_helper.dart';
 
+/// Sends JSON requests to the API and turns failures into [AppException]s.
 abstract class HttpHelper {
-  Future get(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, String>? headers,
-  });
+  Future<dynamic> get(String path);
 
-  Future post(String path, {
-    Map<String, String>? queryParameters,
-    dynamic body,
-    Map<String, String>? headers,
-  });
+  Future<dynamic> post(String path, {Object? body});
 
-  Future put(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  });
+  Future<dynamic> put(String path, {Object? body});
 
-  Future patch(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  });
+  Future<dynamic> delete(String path);
 
-  Future delete(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  });
-
-  Future<T> handleApiCall<T>(Future<T> Function() call);
-
-  Future<void> close();
-
-  Uri makeUri(String path, {Map<String, String>? queryParameters});
+  /// Full URL of a file the API serves, such as a product picture.
+  String fileUrl(String path);
 }
 
-enum _Verb { get, post, put, patch, delete }
+enum _Verb { get, post, put, delete }
 
-class HttpHelperImpl extends HttpHelper {
+class HttpHelperImpl implements HttpHelper {
   final String host;
   final String basePath;
   final Client client;
   final StorageHelper storage;
+  final Duration timeout;
 
   HttpHelperImpl({
     required this.host,
     required this.basePath,
     required this.client,
     required this.storage,
+    this.timeout = const Duration(seconds: 15),
   });
 
   @override
-  Future get(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, String>? headers,
-  }) =>
-      _sendRequest(_Verb.get, path,
-          queryParameters: queryParameters, headers: headers);
+  Future<dynamic> get(String path) => _send(_Verb.get, path);
 
   @override
-  Future post(String path, {
-    Map<String, String>? queryParameters,
-    dynamic body,
-    Map<String, String>? headers,
-  }) =>
-      _sendRequest(_Verb.post, path,
-          queryParameters: queryParameters, body: body, headers: headers);
+  Future<dynamic> post(String path, {Object? body}) => _send(_Verb.post, path, body: body);
 
   @override
-  Future put(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  }) =>
-      _sendRequest(_Verb.put, path,
-          queryParameters: queryParameters, body: body, headers: headers);
+  Future<dynamic> put(String path, {Object? body}) => _send(_Verb.put, path, body: body);
 
   @override
-  Future patch(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  }) =>
-      _sendRequest(_Verb.patch, path,
-          queryParameters: queryParameters, body: body, headers: headers);
+  Future<dynamic> delete(String path) => _send(_Verb.delete, path);
 
-  @override
-  Future delete(String path, {
-    Map<String, String>? queryParameters,
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  }) =>
-      _sendRequest(_Verb.delete, path,
-          queryParameters: queryParameters, body: body, headers: headers);
+  /// HOST may be a full URL (https://talabatak-api.vercel.app) or host[:port].
+  /// Without a scheme, local addresses use http and everything else https.
+  late final Uri _base = _baseUri(host);
 
-  @override
-  Future<T> handleApiCall<T>(Future<T> Function() call) async {
-    try {
-      return await call();
-    } on AuthorizationException catch (e) {
-      if (e.retry) {
-        return await call();
-      } else {
-        throw AuthorizationException("Not logged in", false);
-      }
-    } on ClientException catch (e) {
-      throw ServerException(e.message);
-    } on SocketException catch (e) {
-      throw ServerException(e.message);
-    } on ServerException {
-      rethrow;
-    } on FormatException catch (e) {
-      throw ParsingException(e.toString());
-    }
+  static Uri _baseUri(String host) {
+    if (host.contains('://')) return Uri.parse(host);
+    final name = host.split(':').first;
+    final local = name == 'localhost' ||
+        name.startsWith('127.') ||
+        name.startsWith('10.') ||
+        name.startsWith('192.168.') ||
+        RegExp(r'^172\.(1[6-9]|2\d|3[01])\.').hasMatch(name);
+    return Uri.parse('${local ? 'http' : 'https'}://$host');
   }
 
-  Future _sendRequest(_Verb verb,
-      String path, {
-        Map<String, String>? queryParameters,
-        dynamic body,
-        Map<String, String>? headers,
-      }) async {
-    final uri = makeUri(path, queryParameters: queryParameters);
-    final h = _makeHeaders(extraHeaders: headers);
-    final b = body != null ? jsonEncode(body) : body;
-    dev.log(uri.toString(), name: "HttpHelper.${verb.name}");
-    dev.log(h.toString(), name: "HttpHelper.${verb.name}.headers");
-    dev.log(body.toString(), name: "HttpHelper.${verb.name}.body");
-    final Response response;
-    response = await switch (verb) {
-      _Verb.get => client.get(uri, headers: h),
-      _Verb.post => client.post(uri, body: b, headers: h),
-      _Verb.put => client.put(uri, body: b, headers: h),
-      _Verb.patch => client.patch(uri, body: b, headers: h),
-      _Verb.delete => client.delete(uri, body: b, headers: h)
+  Uri _uri(String path) {
+    final prefix =
+        _base.path.endsWith('/') ? _base.path.substring(0, _base.path.length - 1) : _base.path;
+    return _base.replace(path: '$prefix$basePath$path');
+  }
+
+  @override
+  String fileUrl(String path) => _uri('/$path').toString();
+
+  Future<dynamic> _send(_Verb verb, String path, {Object? body}) async {
+    final uri = _uri(path);
+    final token = storage.getString(accessTokenKey) ?? '';
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      if (token.isNotEmpty) 'Authorization': 'Bearer $token',
     };
-    dev.log(
-      response.body.substring(0, math.min(response.body.length, 100)),
-      name: "HttpHelper.${verb.name}.response",
-    );
-    if (response.statusCode == 401 && token.isNotEmpty) {
-      throw AuthorizationException("Expired access token", true);
-    } else if (response.statusCode ~/ 100 != 2) {
+    final encoded = body == null ? null : jsonEncode(body);
+    dev.log('${verb.name.toUpperCase()} $uri', name: 'http');
+
+    final Response response;
+    try {
+      response = await switch (verb) {
+        _Verb.get => client.get(uri, headers: headers),
+        _Verb.post => client.post(uri, headers: headers, body: encoded),
+        _Verb.put => client.put(uri, headers: headers, body: encoded),
+        _Verb.delete => client.delete(uri, headers: headers),
+      }
+          .timeout(timeout);
+    } on SocketException catch (e) {
+      throw NetworkException(e.message);
+    } on ClientException catch (e) {
+      throw NetworkException(e.message);
+    } on TimeoutException {
+      throw const NetworkException('The server took too long to answer');
+    }
+
+    final decoded = _decode(response.body);
+    final status = response.statusCode;
+    if (status == 401 && token.isNotEmpty) {
+      throw const AuthorizationException('The saved login is no longer valid');
+    }
+    if (status < 200 || status >= 300) {
       throw ServerException(
-        response.statusCode.toString(),
-        statusCode: response.statusCode,
-        body: response.body,
+        'HTTP $status',
+        statusCode: status,
+        serverMessage: _serverMessage(decoded),
       );
     }
+    // The server sends a fresh token when the account changes (verification,
+    // profile edits): keep it, so every later request carries the latest one.
+    if (decoded is Map && decoded['token'] is String && (decoded['token'] as String).isNotEmpty) {
+      await storage.setString(accessTokenKey, decoded['token'] as String);
+    }
+    return decoded;
+  }
+
+  static dynamic _decode(String body) {
+    if (body.isEmpty) return null;
     try {
-      return jsonDecode(response.body);
-    } catch (e) {
-      return response.body;
+      return jsonDecode(body);
+    } on FormatException {
+      return body;
     }
   }
 
-  Map<String, String> _makeHeaders({Map? extraHeaders}) =>
-      {
-        "Content-Type": "application/json",
-        if (token.isNotEmpty) "Authorization": "Bearer $token",
-        ...?extraHeaders,
-      };
-
-  String get token {
-    return storage.getString(accessTokenKey) ?? "";
-  }
-
-  @override
-  Uri makeUri(String path, {Map<String, String>? queryParameters}) =>
-      Uri.http(host, [basePath, path].join(), queryParameters);
-
-  @override
-  Future<void> close() async {
-    client.close();
+  /// NestJS and Laravel both put a readable reason in "message".
+  static String? _serverMessage(dynamic body) {
+    if (body is! Map) return null;
+    final message = body['message'];
+    if (message is String && message.isNotEmpty) return message;
+    if (message is List && message.isNotEmpty) return message.join('\n');
+    return null;
   }
 }

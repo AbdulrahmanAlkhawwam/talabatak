@@ -1,8 +1,8 @@
-name: program_language_project
+name: talabatak
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.3.4 <4.0.0'
@@ -11,9 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  image_picker: ^1.1.2
   cupertino_icons: ^1.0.8
-  flutter_svg: ^2.0.15
   shimmer: ^3.0.0
   shared_preferences: ^2.3.3
   sqflite: ^2.4.1
@@ -28,11 +26,9 @@ dependencies:
   flutter_bloc: ^9.0.0
   pinput: ^5.0.0
   provider: ^6.1.2
-  mime: ^2.0.0
 #  location: ^7.0.1
   flutter_osm_plugin: ^1.3.6
-#  permission_handler: ^11.3.1
-
+  lucide_icons_flutter: ^4.0.5
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -41,6 +37,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/svgs/
     - assets/locales/
+    # Poppins and Cairo, bundled so text never waits for (or lacks) a download.
+    - assets/google_fonts/
     - assets/images/
+    # Copies of the demo server's pictures, used when the server can't serve them.
+    - assets/demo/images/shops/
+    - assets/demo/images/products/
